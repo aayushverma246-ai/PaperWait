@@ -1,364 +1,333 @@
-# 📄 PaperWait
-
 <div align="center">
 
+# PaperWait
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-16.2-black.svg?logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-blue.svg?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8.svg?logo=tailwind-css)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database%20%2B%20pgvector-green.svg?logo=supabase)](https://supabase.com/)
-[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA-NIM_APIs-green.svg)](https://build.nvidia.com/)
-[![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers_AI-orange.svg?logo=cloudflare)](https://developers.cloudflare.com/workers-ai/)
-[![Groq](https://img.shields.io/badge/Groq-Fast_Inference-red.svg)](https://groq.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.10-09090b.svg?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-20232a.svg?logo=react&logoColor=61dafb)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6.svg?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-0F172A.svg?logo=tailwind-css&logoColor=38BDF8)](https://tailwindcss.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20pgvector-1C1C1C.svg?logo=supabase&logoColor=3ECF8E)](https://supabase.com/)
+[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA-NIM_APIs-1A1A1A.svg?logo=nvidia&logoColor=76B900)](https://build.nvidia.com/)
+[![Groq](https://img.shields.io/badge/Groq-Fast_Inference-F55036.svg)](https://groq.com/)
+[![Cloudflare Workers AI](https://img.shields.io/badge/Cloudflare-Workers_AI-1C1C1C.svg?logo=cloudflare&logoColor=F38020)](https://developers.cloudflare.com/workers-ai/)
 
 **"Because waiting to find it isn't an option."**
 
-_A high-speed, secure, and AI-powered document intelligence safe featuring autonomous organization, dual-model racing classification, 1024-dimensional semantic vector search, grounded RAG document chat, and multi-format visual card generation._
+_An AI-powered personal document vault built with Next.js, Supabase (`pgvector`), NVIDIA NIM, Groq, and Cloudflare Workers AI — featuring multi-format ingestion, dual-model racing classification, vision-language photo understanding, 1024-dimensional hybrid semantic search, and grounded RAG chat with page-level citations._
 
-### 🌐 [paperwait.me](https://paperwait.me)
+**[Live App (`paperwait.me`)](https://paperwait.me)** · **[Watch Demo](https://drive.google.com/file/d/1K95xMwCEcmCGVs2hF9aCWnMDlrArQdOy/view?usp=sharing)**
 
-### 🎥 [Watch Product Demo](https://drive.google.com/file/d/1K95xMwCEcmCGVs2hF9aCWnMDlrArQdOy/view?usp=sharing)
-
-[Key Features](#-key-features) • [System Architecture](#-system-architecture) • [AI & Search Pipeline](#-ai--search-pipeline) • [Classification Architecture](#-dual-model-racing-classification) • [API Reference](#-api-reference) • [Environment Configuration](#-environment-configuration) • [Database Setup](#-database--storage-setup) • [Security Spec](#-security-specifications)
+[Core Capabilities](#core-capabilities) · [System Architecture](#system-architecture) · [AI Models & Bounds](#ai-models-and-pipeline-configuration) · [Project Structure](#project-structure) · [API Reference](#api-reference) · [Getting Started](#getting-started) · [Security](#security-specifications)
 
 </div>
 
 ---
 
-## 🌟 Key Features
+## Core Capabilities
 
-- 🤖 **Ensembled Dual-Model AI Classification & Racing Pipeline**:
-  - **Fast Path**: Sub-second transactional classification powered by Groq (`openai/gpt-oss-20b`) with instant failover to NVIDIA Nemotron-3-Nano (`reasoning_budget: 0`).
-  - **Deep Reasoning Path**: Context-rich taxonomy inference and entity extraction via NVIDIA Nemotron-3-Nano (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `reasoning_budget: 512`, `max_tokens: 2048`), with Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`) failover if primary providers rate-limit or time out.
-  - **Dynamic Racing Protocol**: Fast path resolves early strictly for simple financial documents (`Receipts`, `Invoices`, `Bills`, `Utilities`, `Bank Documents`, `Tax Documents`) with high confidence ($\ge 0.85$). Complex contextual documents (resumes, job postings, exams, admit cards, government IDs) await deep reasoning to eliminate misclassifications without brittle hardcoding.
-  - **Deterministic Semantic Routing & Cross-Category Guards**: Resumes route to `Resume`, JDs to `Job Descriptions`, exams/admit cards/lecture modules to `Education`, government IDs to `Government IDs`, marksheets to `Results`, and vehicle/road tax slips to `Transport Department Jharkhand`. Cross-category guards ensure non-employment documents are never placed in `Job Descriptions` or `Resume`.
-  - **Multi-Provider AI Summary & Vision Pipeline**: Captured camera photos and uploaded images are analyzed directly by NVIDIA Nemotron Vision (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` with `nvidia/nemotron-3.5-super-vl-120b-a12b` fallback) with buffer magic-byte MIME detection, plus `generateSummary` recovery (Groq `qwen/qwen3.8-27b` / `openai/gpt-oss-20b` → NVIDIA → Cloudflare) and first-page visual fallback for scanned PDFs so summaries never drop to generic placeholders.
+### Multi-Format Ingestion & Visual Previews
+- **7 Document Families Supported**: Ingests **PDF**, **Images** (`PNG`, `JPG`, `JPEG` — plus client camera capture via **Take Photo**), **Word** (`.docx`, `.doc`), **Excel** (`.xlsx`), **PowerPoint** (`.pptx`, `.ppt`), **CSV** (`.csv`), and **Plain Text** (`.txt`) up to `50 MB` per file.
+- **Direct + OCR Extraction Pipeline**:
+  - **PDFs** use `pdfjs-dist` to extract digital text directly when a page yields more than `30` characters, and fall back selectively to `@napi-rs/canvas` rasterization (`scale: 1.5`, JPEG quality `80`) paired with NVIDIA Nemotron OCR (`nvidia/nemotron-ocr-v2`) under a `5`-worker concurrency ceiling.
+  - **Images** larger than `1.5 MB` are downscaled cleanly (`maxDim: 1800px`, JPEG quality `85`) before OCR/vision inference; smaller images preserve raw bytes while detecting true MIME headers (`PNG`, `JPEG`, `WebP`, `GIF`) from buffer magic bytes.
+  - **Office & Text** formats extract text server-side via `mammoth` (Word), `xlsx` (Excel sheets), `officeparser` (PowerPoint slides), and UTF-8 decoding (CSV/TXT), then render `1600x1200` HiDPI (`2x`) visual preview cards via `@napi-rs/canvas` (`Inter` and `Roboto Mono` fonts).
+- **Preloaded Zero-Spinner Viewer**: Thumbnail previews on the dashboard and folders, page-1 previews, and CSV/TXT contents are preloaded and decoded with `img.decode()` prior to dismissing `VelocityLoader`, eliminating secondary in-pane preview loaders.
+- **Duplicate Conflict Handling & Smart Photo Naming**: Detects existing filenames via modal prompt (`Replace Existing` or `Keep Both`), extracts batch filename hints across multi-file drops (`>= 50%` shared terms), and automatically renames generic camera/image filenames (`camera_capture_*`, `image_*`, `image.png`) into descriptive titles.
 
-- 💬 **Grounded RAG AI Document Assistant**:
-  - Conversational Q&A grounded strictly in the user's private document vault.
-  - **Floating Responsive Design**: Sleek card anchored above the floating action button (`fixed bottom-24 right-4 sm:right-6`) adapting seamlessly across mobile viewports (`w-[calc(100vw-2rem)] sm:w-[440px]`) with iOS-safe non-zooming input (`text-base sm:text-sm`).
-  - **Rich Markdown Formatting**: Native rendering for comparison tables, key-value bullet cards, numbered lists, blockquotes, code blocks with syntax tags and 1-click copy, and interactive citation badges.
-  - **Accidental Deletion Protection**: Dedicated confirmation dialog modal before purging conversation history on client and server.
-  - **One-Click Answer Copy**: Instant clipboard copy with visual feedback for generated summaries and document comparisons.
-  - **Verifiable Citations & Auto-Dismiss Navigation**: Direct citation pills and inline links with page numbers (e.g., `[Document: tax_return_2025.pdf, Page 2]`) navigate straight to the referenced page and automatically close the chat panel.
-  - **Dual-Model Inference**: High-speed primary inference via Groq (`openai/gpt-oss-120b`) with automated failover to Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`).
-  - **Dual-Layer Persistence**: Synchronized chat history in Supabase (`public.chat_messages`) with Row Level Security (RLS) coupled with zero-latency localStorage client caching.
+### Dual-Model Racing Classification & Summary Recovery
+- **Fast Path vs. Deep Reasoning**: Dispatches Groq (`openai/gpt-oss-20b`, `6s` timeout with NVIDIA Nemotron `reasoning_budget: 0` failover) in parallel with NVIDIA Nemotron (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `reasoning_budget: 512`, `28s` timeout).
+- **Early Financial Resolution**: Resolves early on the fast path strictly for transactional financial documents (`Receipts`, `Invoices`, `Bills`, `Utilities`, `Bank Documents`, `Tax Documents`) when confidence is `>= 0.85`; academic, identity, and employment files await deep reasoning.
+- **Resilient Summary & Vision Pipeline**:
+  - Camera photos and uploaded images receive direct visual descriptions from `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` with `nvidia/nemotron-3.5-super-vl-120b-a12b` fallback (`chat_template_kwargs: { enable_thinking: false }`).
+  - Failed vision calls never overwrite valid OCR summaries with placeholders; text documents and fallback paths recover concise summaries via `generateSummary` (`qwen/qwen3.8-27b` → `openai/gpt-oss-20b` → NVIDIA Nemotron → Cloudflare `@cf/zai-org/glm-4.7-flash`) and first-page visual fallback for scanned PDFs.
+- **Smart Folder Matching**: Resolves existing folders using filename keyword checks, case-insensitive exact match, plural/singular normalization, category synonyms, substring overlap, Levenshtein edit distance, and strict cross-category guards (for example preventing utility bills or IDs from routing into `Job Descriptions`, `Resume`, or `Government IDs`).
 
-- 🔍 **1024-Dimensional Hybrid Vector Semantic Search**:
-  - Natural language search across document contents, concepts, and metadata.
-  - Powered by Cloudflare Workers AI 1024-dimensional embeddings (`@cf/qwen/qwen3-embedding-0.6b`).
-  - Sub-millisecond similarity retrieval powered by PostgreSQL `pgvector` with HNSW cosine indexes (`m=16, ef_construction=64`).
-  - **Hybrid Scoring Engine**: Combines dense vector cosine similarity, exact/fuzzy title phrase matching (+0.35), title keyword matching (+0.12), folder classification matching (+0.20), and content term frequency (+0.05).
-  - **Relational Folder Joins**: Resolves verified folder names (`Resume`, `Education`, `Transport Department Jharkhand`, `Indian Railways`, `Job Descriptions`) directly via `folders:folder_id(id, name)` joins.
-  - **Dynamic Noise Filtering**: Requires high vector similarity ($\ge 0.52$) for queries without direct vocabulary matches, discarding random strings and unrelated gibberish.
-  - **Stateless Keyword Highlighting & Clean Snippets**: Precision UI highlighting with zero stateful regex side-effects, automatic OCR delimiter stripping, and image thumbnail previews.
+### Hybrid 1024-Dimensional Vector Semantic Search
+- **Automatic Background Indexing**: Immediately after ingestion completes inside Next.js `after()`, `chunkDocument` splits text into `2000`-character chunks (`300`-character overlap, max `50` chunks per document) while preserving `--- Page N ---` and `--- Sheet: Name ---` boundaries.
+- **Dense Embeddings + HNSW Index**: Generates `1024`-dimensional vectors with Cloudflare Workers AI (`@cf/qwen/qwen3-embedding-0.6b`) stored in PostgreSQL `public.document_chunks` with an HNSW cosine index (`m = 16`, `ef_construction = 64`).
+- **Hybrid Scoring Engine**: Pools dense vector candidates (`match_threshold: 0.25`) alongside title and folder-name matches via joined `folders:folder_id(id, name)`, applies capped relevance boosts (exact title phrase `+0.35`, title keywords `+0.12`, folder match `+0.20`, chunk term `+0.05`), enforces a noise gate (`similarity >= 0.52` when zero keywords match), and filters results against a `0.42` floor and dynamic `topScore - 0.25` cutoff.
 
-- ⚡ **Multi-Format Ingestion & Fast Processing**:
-  - Ingests **PDFs**, **Images** (PNG, JPG, JPEG, WebP), **Word documents** (`.docx`/`.doc`), **Excel spreadsheets** (`.xlsx`), **PowerPoint presentations** (`.pptx`/`.ppt`), **CSV**, and **Plain Text** (`.txt`).
-  - High-speed digital text extraction via PDF.js with automated fallback to NVIDIA Nemotron OCR NIM for scanned or image-based pages.
-  - Boundary-aware text chunking that preserves structural document markers (`--- Page N ---` and `--- Sheet: Name ---`) with strict forward progress and bounded memory execution.
-  - Automated background vector indexing triggered immediately upon document ingestion via Next.js `after()`.
-
-- 📁 **Smart Folder Match & Auto-Creation**:
-  - Intelligently maps document context to user folder hierarchies.
-  - Matches existing folders through case-insensitive normalization, plural/singular compatibility (e.g. `Resume` vs `Resumes`, `Job Description` vs `Job Descriptions`), and Levenshtein typo distance metrics.
-  - Auto-provisions organized directories when no existing category matches.
-
-- 🖼️ **Instant Visual Previews & Zero-Spinner Transitions**:
-  - Automatically renders PDF first-page cover previews via server-side Canvas rasterization.
-  - Resizes and compresses image thumbnails with aspect ratio preservation and buffer-verified MIME detection for camera captures and uploads.
-  - Generates custom high-fidelity Canvas cards for Word, Excel spreadsheets, PowerPoint slides, CSV, and plain text files with server-side font rendering (`@napi-rs/canvas`).
-  - Preloads and decodes thumbnails, preview cards, and CSV/TXT views before dismissing the global Velocity Loader so documents open immediately without secondary in-pane spinners.
-
-- 🛡️ **Conflict Resolution & Generic File Renaming**:
-  - Intelligent conflict detection modal (`Replace` vs `Keep Both`).
-  - Automatically renames generic camera captures (e.g., `image.png`, `camera_capture_*.jpg`) into unique, descriptive titles based on visual summaries and extracted content.
-
-- 🔒 **Enterprise-Grade Security & Authentication**:
-  - Authentication flow powered by Supabase Auth with PKCE and secure cookies.
-  - Password recovery and reset flow with encrypted tokens.
-  - Strict Row Level Security (RLS) across all tables (`documents`, `folders`, `document_chunks`, `document_index_status`, `chat_messages`).
-  - Isolated private Supabase Storage buckets preventing cross-tenant access.
+### Grounded RAG Document Chat Assistant
+- **Strict Grounded Retrieval**: Embeds user queries with `@cf/qwen/qwen3-embedding-0.6b`, retrieves the top `15` chunks (`match_threshold: 0.2`, `16,000`-char context budget, up to `6` history messages), and synthesizes answers using Groq `openai/gpt-oss-120b` with automated failover to Cloudflare `@cf/zai-org/glm-4.7-flash`.
+- **Interactive Rich UI**: Floating responsive panel (`DocumentChat`) with auto-focus on open, automatic background indexing trigger for unindexed files, custom Markdown rendering (tables, lists, headings, copyable code blocks, citation chips), verified `[Document: ..., Page N]` links that auto-dismiss the chat overlay on navigation, confirmation modal before clearing chat history, and synchronized persistence in `public.chat_messages` + client `localStorage`.
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
-### 1. Ingestion, Dual-Model Classification & Vector Indexing Pipeline
+### 1. Ingestion, Classification & Indexing Pipeline
 
 ```mermaid
-graph TD
-    User([User App]) -->|Upload File| UploadAPI[Upload API Router]
-    UploadAPI -->|Verify User| AuthCheck{Auth Checked?}
-    AuthCheck -->|No| Unauthorized[401 Unauthorized]
-    AuthCheck -->|Yes| DBInit[DB Row: status='processing']
+flowchart TD
+    User(["Browser / Camera"]) -->|"1. Direct Upload"| Bucket[("Storage: documents")]
+    User -->|"2. POST /api/upload"| Upload["Auth + DB Row (status = processing)"]
+    Upload -->|"Next.js after() Job"| Router{"File Format"}
 
-    DBInit -->|Background Process after| Download[Fetch File from Storage]
-    Download -->|Determine File Type| Pipeline{File Type?}
+    Router -->|"PDF"| Pdf["PDF.js Extract / Nemotron OCR"]
+    Router -->|"Image"| Img["MIME Detect + OCR + Vision Summary"]
+    Router -->|"Office / CSV / TXT"| Office["mammoth / xlsx / officeparser / UTF-8"]
 
-    Pipeline -->|PDF| PDFOcr[Process PDF / Nemotron OCR]
-    Pipeline -->|Image| ImgOcr[Compress Image / Vision Summary]
-    Pipeline -->|Office/Text| TextParse[Parse Office Cells / Text]
+    Pdf --> Race["Dual-Model Racing Classifier"]
+    Img --> Race
+    Office --> Race
 
-    PDFOcr --> LLMRoute[Dual-Model Racing Pipeline]
-    ImgOcr --> LLMRoute
-    TextParse --> LLMRoute
+    Race -->|"Fast Path (6-8s)"| Fast["Groq gpt-oss-20b / Nemotron"]
+    Race -->|"Deep Path (28s)"| Deep["NVIDIA Nemotron-3-Nano (budget 512)"]
+    Fast -->|"Financial & conf >= 0.85"| Post["Folder Match & Summary Recovery"]
+    Fast -->|"Complex / Low Conf"| Deep
+    Deep --> Post
+    Deep -->|"Primary Failed"| Cf["Cloudflare glm-4.7-flash Failover"]
+    Cf --> Post
 
-    subgraph Dual-Model Racing Classification
-        LLMRoute --> FastPath[Fast Path: Groq GPT-OSS 20B / Nemotron budget=0]
-        LLMRoute --> DeepPath[Deep Reasoning: Nemotron-3-Nano budget=512]
-
-        FastPath --> FastCheck{Financial & Conf >= 0.85?}
-        FastCheck -->|Yes| EarlyResolve[Early Resolve Winner]
-        FastCheck -->|No| AwaitDeep[Await Deep Reasoning]
-
-        DeepPath -->|Primary Result| DeepResolve[Deep Reasoning Winner]
-        DeepPath -->|Provider Failover| CFFailover[Cloudflare GLM-4.7-Flash]
-        EarlyResolve --> Decider[Race Decider]
-        AwaitDeep --> Decider
-        DeepResolve --> Decider
-        CFFailover --> Decider
-    end
-
-    Decider --> PostProcess[Semantic Normalization & Deterministic Rules]
-    PostProcess --> FolderMatch{Folder exists in User DB?}
-    FolderMatch -->|Yes| BindDoc[Assign document to existing folder]
-    FolderMatch -->|No| CreateFolder[Create folder in DB] --> BindDoc
-
-    BindDoc --> GenPreview[Generate Preview Thumbnail / Canvas Card]
-    GenPreview --> SaveDB[Update DB Row: status='done']
-
-    SaveDB --> AutoIndex[Semantic Indexer]
-    AutoIndex --> Chunker[Boundary-Aware Text Chunker]
-    Chunker --> Embeddings[Cloudflare Qwen3 1024-d Embeddings]
-    Embeddings --> VectorDB[(Supabase pgvector / document_chunks)]
+    Post --> Done["Save Preview (.png) + DB status = done"]
+    Done --> Idx["indexDocument(): 2k Chunks -> Qwen3 1024-d -> pgvector"]
 ```
 
-### 2. Semantic Search & RAG Chat Retrieval Pipeline
+### 2. Hybrid Search & Grounded RAG Chat Pipeline
 
 ```mermaid
-graph TD
-    Query([User Query / Chat Prompt]) --> AuthValidate{Authenticated?}
-    AuthValidate -->|No| AuthErr[401 Unauthorized]
-    AuthValidate -->|Yes| EmbedQuery[Cloudflare Qwen3 1024-d Embedding]
+flowchart LR
+    Query(["Query / Chat Prompt"]) --> Auth{"Authenticated?"}
+    Auth -->|"No"| Err["401 Unauthorized"]
+    Auth -->|"Yes"| Embed["Qwen3 1024-d Embedding"]
+    Embed --> RPC["RPC: match_document_chunks"]
 
-    EmbedQuery --> VectorMatch[Supabase pgvector: match_document_chunks]
-    VectorMatch -->|Cosine Similarity| HNSWIndex[(HNSW Index: m=16, ef=64)]
-
-    subgraph Semantic Search Mode
-        HNSWIndex --> FilterCandidate[Dynamic Score Floor & Keyword Boost]
-        FilterCandidate --> SnippetGen[Context-Aware Snippet Extraction]
-        SnippetGen --> SearchUI[Search Results with Highlights & Previews]
+    subgraph Search["POST /api/ai/search"]
+        Score["Hybrid Boost + Noise Gate (>= 0.42)"] --> Snip["Deduplicate + Cleaned Snippets"]
     end
 
-    subgraph RAG Chat Assistant Mode
-        HNSWIndex --> GroundContext[Assemble Grounded Context & Page Citations]
-        GroundContext --> PromptBuild[Inject Grounding Guardrails]
-        PromptBuild --> GroqPrimary[Groq GPT-OSS 120B Primary]
-        GroqPrimary -->|Failover / Rate Limit| CFFallback[Cloudflare GLM-4.7-Flash Fallback]
-        GroqPrimary --> PersistChat[Persist to public.chat_messages]
-        CFFallback --> PersistChat
-        PersistChat --> ChatUI[Interactive Assistant Response + Document Citations]
+    subgraph Chat["POST /api/ai/chat"]
+        Groq["Primary: Groq gpt-oss-120b"] -->|"Failover"| CfChat["Cloudflare glm-4.7-flash"]
+        Groq --> Save["Persist public.chat_messages"]
+        CfChat --> Save
     end
+
+    RPC -->|"Threshold 0.25 + Title/Folder Pool"| Score
+    RPC -->|"Top 15 Chunks + 6 Turns"| Groq
+```
+
+### 3. Dual-Model Racing Decision Flow
+
+```text
+                    Condensed OCR / Visual Context + Existing Folders
+                                           |
+                       +-------------------+-------------------+
+                       | (Parallel Race)                       |
+                       v                                       v
+            [Fast Path Classifier]                 [Deep Reasoning Classifier]
+      Groq openai/gpt-oss-20b (6s ceiling)     NVIDIA Nemotron-3-Nano (budget: 512)
+      or Nemotron (budget: 0, 8s ceiling)               (28s ceiling)
+                       |                                       |
+                       v                                       |
+        Simple Financial Category AND                          |
+            Confidence >= 0.85?                                |
+            /                \                                 |
+          YES                 NO                               |
+           |                   \---------\                     |
+           v                              v                    v
+   Early Fast Resolve               Await Deep Reasoning Winner
+                                    (Failover -> Cloudflare GLM-4.7-Flash)
+                                                  |
+                                                  v
+                           postProcessClassification + Cross-Category Guards
+                           + Summary Recovery Check -> Folder Placement
 ```
 
 ---
 
-## 🎯 Dual-Model Racing Classification
+## AI Models and Pipeline Configuration
 
-PaperWait combines the speed of ultra-low-latency transactional inference with the deep semantic intelligence of reasoning models:
+### Model Registry (Verified Against Source)
 
+| Pipeline Stage | Primary Model | Fallback Chain | Runtime Settings | Source |
+| :--- | :--- | :--- | :--- | :--- |
+| **OCR Ingestion** | NVIDIA `nvidia/nemotron-ocr-v2` | Retries `1x` with backoff | `15s` timeout, concurrency limit `5` (PDF) | [src/utils/ai.ts](src/utils/ai.ts) |
+| **Image Vision Summary** | NVIDIA `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b` → OCR `generateSummary` | `enable_thinking: false`, `max_tokens: 256` | [src/utils/ai.ts](src/utils/ai.ts) |
+| **Fast Classification** | Groq `openai/gpt-oss-20b` | NVIDIA `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` (`reasoning_budget: 0`) | JSON mode, `6s` Groq / `8s` NVIDIA timeout | [src/utils/ai.ts](src/utils/ai.ts) |
+| **Deep Classification** | NVIDIA `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | Fast Path result → Cloudflare `@cf/zai-org/glm-4.7-flash` | `reasoning_budget: 512`, `max_tokens: 2048`, `28s` timeout | [src/utils/ai.ts](src/utils/ai.ts) |
+| **Text Summary Recovery** | Groq `qwen/qwen3.8-27b` | Groq `openai/gpt-oss-20b` → NVIDIA Nemotron → Cloudflare `@cf/zai-org/glm-4.7-flash` | `<think>` stripped, `max_tokens: 256` | [src/utils/ai.ts](src/utils/ai.ts) |
+| **Vector Embeddings** | Cloudflare `@cf/qwen/qwen3-embedding-0.6b` | None (required for search/indexing) | `1024` dimensions, batch size `15`/`20`, `30s` timeout | [src/utils/semantic/embeddings.ts](src/utils/semantic/embeddings.ts) |
+| **RAG Chat Synthesis** | Groq `openai/gpt-oss-120b` | Cloudflare `@cf/zai-org/glm-4.7-flash` | `max_tokens: 1500` (Groq) / `1200` (CF), `45s` timeout | [src/app/api/ai/chat/route.ts](src/app/api/ai/chat/route.ts) |
+
+### Configured Pipeline Bounds & Thresholds
+
+| Parameter | Configured Value | Source File |
+| :--- | :--- | :--- |
+| **Maximum Upload Size** | `50 MB` (`52,428,800` bytes bucket limit) | [20260715000000_init.sql](supabase/migrations/20260715000000_init.sql) |
+| **OCR Image Compression Trigger** | Buffers `> 1,500,000` bytes scaled to max `1800px` JPEG | [src/app/api/upload/route.ts](src/app/api/upload/route.ts) |
+| **Chunk Size / Overlap / Cap** | `2,000` chars / `300` overlap / max `50` chunks per document | [chunker.ts](src/utils/semantic/chunker.ts), [indexer.ts](src/utils/semantic/indexer.ts) |
+| **Vector Index Configuration** | `extensions.vector(1024)`, HNSW cosine (`m = 16`, `ef_construction = 64`) | [20261019000000_document_embeddings.sql](supabase/migrations/20261019000000_document_embeddings.sql) |
+| **Hybrid Search Floors** | Vector threshold `0.25`, no-keyword floor `0.52`, output floor `0.42` | [src/app/api/ai/search/route.ts](src/app/api/ai/search/route.ts) |
+| **RAG Context Window** | Top `15` chunks (`match_threshold: 0.2`), max `16,000` context chars, `6` history turns | [src/app/api/ai/chat/route.ts](src/app/api/ai/chat/route.ts) |
+| **Serverless Route Ceilings** | Upload `60s`, Chat `55s`, Index `55s`, Search `30s` | `src/app/api/**/route.ts` |
+
+### Folder Auto-Routing Rules Matrix
+
+| Document Type | Content & Filename Signals | Resolved Folder | Category |
+| :--- | :--- | :--- | :--- |
+| **Resumes / CVs** | `resume`, `cv`, `curriculum vitae`, `professional summary` + `education` | `Resume` | `Employment` |
+| **Job Descriptions** | `jd`, `jaf`, `job description`, `job announcement form`, `stipend`/`ctc` | `Job Descriptions` | `Employment` |
+| **Exams & Admit Cards** | `admit card`, `hall ticket`, `question paper`, `midsem`/`endsem` | `Education` | `Education` |
+| **Study Material & Notes** | `lecture`, `notes`, `study material`, `module`, `interview guide` | `Education` | `Education` |
+| **Marksheets & Results** | `marksheet`, `grade card`, `statement of marks`, `transcript`, `cbse`/`icse` | Matched candidate folder or `Results` | `Education` |
+| **Government IDs** | `aadhaar`, `pan`, `passport`, `voter`, `driving license`, `unique identification` | `Government IDs` | `Identity Documents` |
+| **Transport & MV Tax** | `transport department`, `goods carrier`, `mv tax`, `rto` | Matched owner folder or `Transport Department Jharkhand` | `Bills` |
+| **Photos without Heavy Text** | Visual summary present and OCR text `< 150` chars under `Personal`/`Misc` | `Photos` | `Photos` |
+| **Existing User Folders** | Word match in filename, plural normalization, substring, or Levenshtein match | Preserves matched folder | Dynamic |
+
+---
+
+## Project Structure
+
+```text
+PaperWeight/
+├── supabase/migrations/
+│   ├── 20260715000000_init.sql                    # Core folders, documents, RLS & private storage bucket
+│   ├── 20261019000000_document_embeddings.sql     # pgvector HNSW chunks, index status & match_document_chunks RPC
+│   └── 20261019010000_chat_history.sql            # Persistent chat_messages table & RLS policies
+├── src/
+│   ├── proxy.ts                                   # Next.js 16 session refresh proxy middleware
+│   ├── utils/
+│   │   ├── ai.ts                                  # PDF/image OCR, dual-model racing, vision/text summaries, Canvas cards
+│   │   ├── semantic/
+│   │   │   ├── chunker.ts                         # Page/sheet-aware 2000-char chunker & fingerprint hashing
+│   │   │   ├── embeddings.ts                      # Cloudflare Qwen3 1024-d batched & query embeddings
+│   │   │   └── indexer.ts                         # Idempotent pgvector indexer & backfill selector
+│   │   └── supabase/                              # Client, Server (cookie-aware), and Proxy Supabase helpers
+│   ├── components/
+│   │   ├── DocumentChat.tsx                       # Floating RAG assistant with Markdown renderer & auto-dismiss
+│   │   ├── SemanticSearch.tsx                     # Live hybrid search UI with snippet cleaner & highlights
+│   │   ├── DocumentRow.tsx                        # Document list item with eager thumbnail badge fallback
+│   │   ├── GlobalRouteLoader.tsx                  # Route navigation overlay controller (app-loading-start/stop)
+│   │   ├── VelocityLoader.tsx                     # Fullscreen loading transition component
+│   │   ├── SearchInput.tsx                        # Debounced / Enter-ready search input
+│   │   └── ConfirmModal.tsx                       # Shared destructive action confirmation dialog
+│   └── app/
+│       ├── page.tsx                               # Public landing page with interactive pipeline sandbox
+│       ├── login/, signup/, forgot-password/, reset-password/, auth/callback/
+│       ├── dashboard/
+│       │   ├── layout.tsx                         # Dashboard shell, UploadProvider, chat mount, duplicate conflict modal
+│       │   ├── UploadContext.tsx                  # Direct storage upload queue, batch hints, polling
+│       │   ├── page.tsx                           # Folder grid, drag/drop uploader, live camera capture, search view
+│       │   ├── folder/[id]/page.tsx               # Folder & uncategorized view with bulk delete & preloaded thumbnails
+│       │   └── document/[id]/page.tsx             # Split viewer (PDF/image/CSV/TXT/Office) & AI Analysis Insight card
+│       └── api/                                   # Next.js App Router backend endpoints
+└── .env.local.example                             # Environment template
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│                        Document OCR / Text Input                       │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │ Parallel Dispatch
-           ┌────────────────────────┴────────────────────────┐
-           ▼                                                 ▼
-┌──────────────────────────────┐          ┌──────────────────────────────┐
-│          Fast Path           │          │     Deep Reasoning Path      │
-│ Groq GPT-OSS 20B             │          │ NVIDIA Nemotron-3-Nano Omni   │
-│ (or Nemotron budget=0)       │          │ (reasoning_budget: 512)       │
-│ Latency: ~500ms – 1.2s       │          │ Latency: ~3.2s – 4.5s        │
-└──────────────┬───────────────┘          └──────────────┬───────────────┘
-               │                                         │
-               ▼                                         │
-   Is Category Financial AND                             │
-      Confidence >= 0.85?                                │
-         /           \                                   │
-      YES             NO                                 │
-       │               │                                 │
-       ▼               └────────────────┐                │
-Early Resolve Winner                    ▼                ▼
-                                  Await Deep Reasoning Model
-                                                │
-                                                ▼
-                                    Deterministic Normalizer
-                                (Resume, JD, Education, IDs, etc.)
-```
-
-### Routing Rules Matrix
-
-| Document Archetype                 | Typical Content Signals                                         | Target Folder                    | Final Category       |
-| :--------------------------------- | :-------------------------------------------------------------- | :------------------------------- | :------------------- |
-| **Resumes / CVs**                  | Education, Experience, Skills, Projects, Candidate Bio          | `Resume`                         | `Employment`         |
-| **Job Descriptions**               | Responsibilities, Qualifications, Stipend, Recruitment Criteria | `Job Descriptions`               | `Employment`         |
-| **Academic Exams & Admit Cards**   | Hall Ticket, Exam Schedule, Question Paper, Roll Number         | `Education`                      | `Education`          |
-| **Lecture Notes & Course Modules** | Syllabus, Course Units, Lecture Outline, Topic Slides           | `Education`                      | `Education`          |
-| **Marksheets & Transcripts**       | Grade Card, Semester Marks, Board Exam Results                  | `Results` (or Candidate Folder)  | `Education`          |
-| **Government IDs**                 | Aadhaar, PAN, Passport, Voter ID, Driving License               | `Government IDs`                 | `Identity Documents` |
-| **Travel Documents**               | Boarding Passes, Train Vouchers, Flight Itineraries, IRCTC      | `Travel`                         | `Travel`             |
-| **Medical Records**                | Doctor Prescriptions, Clinic Summaries, Blood Tests             | `Medical Records`                | `Medical Records`    |
-| **Utility Bills**                  | Electricity, Water, Gas, Broadband Invoices                     | `Utility Bills`                  | `Bills`              |
-| **Transport & Road Tax Receipts**  | Goods Carrier, MV Tax, Transport Department Jharkhand           | `Transport Department Jharkhand` | `Bills`              |
-| **User-Specific Hierarchies**      | Context matching user's custom folders                          | _Preserves Existing Folder_      | Dynamic              |
 
 ---
 
-## 🧠 AI & Search Pipeline
+## API Reference
 
-| System Layer               | Technology / Model                     | Dimensionality / Parameters | Role                                                               |
-| :------------------------- | :------------------------------------- | :-------------------------- | :----------------------------------------------------------------- |
-| **PDF Extraction**         | PDF.js + Canvas                        | Native / Raster             | Digital text extraction & first-page cover rendering               |
-| **OCR Ingestion**          | NVIDIA Nemotron OCR NIM                | Specialized OCR             | Multi-page scanned document text extraction                        |
-| **Visual Ingestion**       | Nemotron-3-Nano Omni / Super-VL        | 30B / 120B (MoE)            | Vision summaries for camera captures, scans, photos, and PDFs      |
-| **Summary Recovery**       | Groq `qwen3.8-27b` / Nemotron / CF     | 27B / 30B / Flash           | Multi-provider AI summary fallback across all supported file types |
-| **Fast Classification**    | Groq `openai/gpt-oss-20b`              | 20 Billion                  | Sub-second classification for transactional documents              |
-| **Deep Reasoning**         | Nemotron-3-Nano Reasoning              | 30 Billion (MoE)            | Entity extraction, academic curricula, credentials                 |
-| **Vector Embeddings**      | `@cf/qwen/qwen3-embedding-0.6b`        | **1024 dimensions**         | Dense semantic representation for document chunks and user queries |
-| **Vector Indexing**        | PostgreSQL `pgvector` HNSW             | `m=16, ef_construction=64`  | Sub-millisecond approximate nearest neighbor cosine search         |
-| **Primary RAG LLM**        | Groq `openai/gpt-oss-120b`             | 120 Billion                 | Ultra-low-latency grounded document synthesis                      |
-| **Fallback RAG LLM**       | Cloudflare `@cf/zai-org/glm-4.7-flash` | Fast Generation             | Resilient high-availability failover                               |
-| **Canvas Card Generation** | `@napi-rs/canvas`                      | 800x600 Raster              | Native server-side visual card generation for office files         |
+All endpoints enforce authenticated Supabase user sessions (`supabase.auth.getUser()`) and row-level ownership.
 
----
+### Documents & Folders
 
-## ⚡ System Benchmarks
+| Method | Endpoint | Purpose | Source |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/upload` | Creates/resets DB doc row and triggers `after()` OCR, vision/classification, preview upload, and semantic indexing (`maxDuration: 60s`). | [src/app/api/upload/route.ts](src/app/api/upload/route.ts) |
+| `GET` | `/api/documents/[id]` | Streams raw document text content from Supabase Storage (used by CSV/TXT viewers). | [src/app/api/documents/[id]/route.ts](src/app/api/documents/[id]/route.ts) |
+| `PATCH` | `/api/documents/[id]` | Moves a document to a validated user folder or `null` (Uncategorized). | [src/app/api/documents/[id]/route.ts](src/app/api/documents/[id]/route.ts) |
+| `DELETE` | `/api/documents/[id]` | Permanently removes the storage file, generated preview thumbnail, and DB record. | [src/app/api/documents/[id]/route.ts](src/app/api/documents/[id]/route.ts) |
+| `POST` | `/api/documents/[id]/preview` | Regenerates the `.png` visual preview card on demand and returns a `3600s` signed URL. | [src/app/api/documents/[id]/preview/route.ts](src/app/api/documents/[id]/preview/route.ts) |
+| `POST` | `/api/folders` | Creates a sanitized user folder (unique name per user, max `100` chars). | [src/app/api/folders/route.ts](src/app/api/folders/route.ts) |
+| `PATCH` | `/api/folders/[id]` | Renames an existing user-owned folder. | [src/app/api/folders/[id]/route.ts](src/app/api/folders/[id]/route.ts) |
+| `DELETE` | `/api/folders/[id]` | Deletes a folder alongside all contained documents, storage objects, and previews. | [src/app/api/folders/[id]/route.ts](src/app/api/folders/[id]/route.ts) |
+| `DELETE` | `/api/folders/[id]/documents` | Purges all documents inside a folder (or `uncategorized` where `folder_id IS NULL`). | [src/app/api/folders/[id]/documents/route.ts](src/app/api/folders/[id]/documents/route.ts) |
 
-| Metric                                    | Target            | Observed Production Performance          |
-| :---------------------------------------- | :---------------- | :--------------------------------------- |
-| **Fast-Path Classification Latency**      | $< 1500\text{ms}$ | **$550\text{ms} - 1100\text{ms}$**       |
-| **Deep-Reasoning Classification Latency** | $< 5000\text{ms}$ | **$3200\text{ms} - 4500\text{ms}$**      |
-| **Vector Embedding Generation (1024-d)**  | $< 1000\text{ms}$ | **$600\text{ms} - 750\text{ms}$**        |
-| **HNSW Vector Cosine Retrieval**          | $< 25\text{ms}$   | **$8\text{ms} - 16\text{ms}$**           |
-| **Grounded RAG Assistant Response**       | $< 2500\text{ms}$ | **$1200\text{ms} - 1800\text{ms}$**      |
-| **Client-Side Chat Cache Hydration**      | $< 50\text{ms}$   | **$0\text{ms}$ (Instant local storage)** |
+### Semantic Search, Indexing & RAG Chat
 
----
-
-## 🔌 API Reference
-
-### Document Operations
-
-| Method   | Endpoint                      | Description                                                                                                          |
-| :------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `POST`   | `/api/upload`                 | Ingests document metadata, initializes processing, and triggers background OCR, classification, and vector indexing. |
-| `PATCH`  | `/api/documents/[id]`         | Updates document folder assignment or properties.                                                                    |
-| `DELETE` | `/api/documents/[id]`         | Deletes document, associated previews, and vector chunks.                                                            |
-| `POST`   | `/api/documents/[id]/preview` | Triggers on-demand visual preview card generation for office and text files.                                         |
-
-### Folders
-
-| Method   | Endpoint                      | Description                                                     |
-| :------- | :---------------------------- | :-------------------------------------------------------------- |
-| `POST`   | `/api/folders`                | Creates a new user folder.                                      |
-| `PATCH`  | `/api/folders/[id]`           | Renames an existing user folder.                                |
-| `DELETE` | `/api/folders/[id]`           | Deletes folder and all contained documents and storage objects. |
-| `GET`    | `/api/folders/[id]/documents` | Retrieves all documents assigned to a specific folder.          |
-
-### Semantic Search & AI Indexing
-
-| Method | Endpoint               | Description                                                                                                                                    |
-| :----- | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST` | `/api/ai/search`       | Performs 1024-d hybrid semantic search combining vector similarity, title boosts, folder joins, and content term frequency (`query`, `limit`). |
-| `POST` | `/api/ai/index`        | Indexes specific documents or triggers batch backfills for unindexed documents.                                                                |
-| `GET`  | `/api/ai/index-status` | Returns vector indexing metrics (total, indexed, unindexed, failed, indexing).                                                                 |
-
-### RAG Chatbot
-
-| Method   | Endpoint               | Description                                                       |
-| :------- | :--------------------- | :---------------------------------------------------------------- |
-| `POST`   | `/api/ai/chat`         | Grounded multi-turn conversational Q&A against indexed documents. |
-| `GET`    | `/api/ai/chat/history` | Fetches synchronized chat history for the authenticated user.     |
-| `DELETE` | `/api/ai/chat/history` | Clears conversation history.                                      |
+| Method | Endpoint | Purpose | Source |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/ai/search` | 1024-d hybrid semantic search with keyword/title/folder scoring and snippet extraction (`limit` clamped `1..30`, `maxDuration: 30s`). | [src/app/api/ai/search/route.ts](src/app/api/ai/search/route.ts) |
+| `POST` | `/api/ai/index` | Indexes provided `documentIds` or backfills unindexed `done` docs (bounded to `2` documents per call, `maxDuration: 55s`). | [src/app/api/ai/index/route.ts](src/app/api/ai/index/route.ts) |
+| `GET` | `/api/ai/index-status` | Returns counts for `total`, `indexed`, `unindexed`, `pending`, `failed`, `indexing`, and `isFullyIndexed`. | [src/app/api/ai/index-status/route.ts](src/app/api/ai/index-status/route.ts) |
+| `POST` | `/api/ai/chat` | Grounded multi-turn RAG Q&A against top-15 retrieved chunks with Groq primary, Cloudflare fallback, and history persistence (`maxDuration: 55s`). | [src/app/api/ai/chat/route.ts](src/app/api/ai/chat/route.ts) |
+| `GET` | `/api/ai/chat/history` | Fetches up to `100` chronological chat turns with cited `sources` for the authenticated user. | [src/app/api/ai/chat/history/route.ts](src/app/api/ai/chat/history/route.ts) |
+| `DELETE` | `/api/ai/chat/history` | Clears all stored chat turns in `public.chat_messages` for the authenticated user. | [src/app/api/ai/chat/history/route.ts](src/app/api/ai/chat/history/route.ts) |
 
 ---
 
-## ⚙️ Environment Configuration
+## Getting Started
 
-To run PaperWait locally, copy `.env.local.example` to `.env.local` and configure your credentials:
+### 1. Prerequisites
+- **Node.js 20+** and `npm`
+- A **Supabase** project (Auth, PostgreSQL with `pgvector`, and Storage)
+- API keys for **NVIDIA NIM**, **Groq**, and **Cloudflare Workers AI**
+
+### 2. Install Dependencies & Configure Environment
 
 ```bash
+git clone https://github.com/aayushverma246-ai/PaperWait.git
+cd PaperWait
+npm install
 cp .env.local.example .env.local
 ```
 
-| Environment Variable            | Description                                                                      | Required |
-| :------------------------------ | :------------------------------------------------------------------------------- | :------: |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Public API URL of your Supabase project instance                                 | **Yes**  |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side anonymous public key for Supabase API requests                       | **Yes**  |
-| `SUPABASE_SERVICE_ROLE_KEY`     | Secret service role key (Required for secure background processing in `after()`) | **Yes**  |
-| `NVIDIA_API_KEY_OCR`            | NVIDIA API credential for the Nemotron OCR NIM                                   | **Yes**  |
-| `NVIDIA_API_KEY_LLM`            | NVIDIA API credential for Nemotron reasoning and vision models                   | **Yes**  |
-| `GROQ_API_KEY`                  | Groq Cloud API key for ultra-fast classification and RAG chat inference          | **Yes**  |
-| `CLOUDFLARE_ACCOUNT_ID`         | Cloudflare account ID for Workers AI embeddings and fallback LLM                 | **Yes**  |
-| `CLOUDFLARE_API_TOKEN`          | Cloudflare API token with Workers AI permissions                                 | **Yes**  |
-| `GOTENBERG_URL`                 | Gotenberg document conversion service (Optional)                                 |   _No_   |
+Configure `.env.local`:
 
----
+| Variable | Usage | Required |
+| :--- | :--- | :---: |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | **Yes** |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key used by browser/SSR clients & proxy middleware | **Yes** |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role key used strictly inside `after()` background jobs & `indexer.ts` | **Yes** |
+| `NVIDIA_API_KEY_OCR` | NVIDIA NIM credential for `nvidia/nemotron-ocr-v2` | **Yes** |
+| `NVIDIA_API_KEY_LLM` | NVIDIA NIM credential for Nemotron reasoning & vision models | **Yes** |
+| `GROQ_API_KEY` | Groq API credential (`gpt-oss-20b`, `gpt-oss-120b`, `qwen3.8-27b`) | **Yes** |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID for Qwen3 embeddings & `@cf/zai-org/glm-4.7-flash` failover | **Yes** |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare Workers AI bearer token | **Yes** |
+| `GOTENBERG_URL` | Present in `.env.local.example`; currently unused in runtime handlers | _No_ |
 
-## 🗄️ Database & Storage Setup
+### 3. Apply Database & Storage Migrations
 
-Database migrations are located in `supabase/migrations/` and should be executed in order:
+Execute the three migration files in `supabase/migrations/` in chronological order in your Supabase SQL Editor or via Supabase CLI (`supabase db push`):
 
-### 1. Core Schema (`20260715000000_init.sql`)
+1. `supabase/migrations/20260715000000_init.sql` — creates `public.folders`, `public.documents`, RLS policies, private `documents` bucket (`50 MB`), and storage object policies.
+2. `supabase/migrations/20261019000000_document_embeddings.sql` — enables `vector`, creates `public.document_chunks`, `public.document_index_status`, the HNSW cosine index (`m = 16`, `ef_construction = 64`), and `public.match_document_chunks`.
+3. `supabase/migrations/20261019010000_chat_history.sql` — creates `public.chat_messages` with RLS policies.
 
-- `public.folders`: User folder directories and hierarchies.
-- `public.documents`: Document metadata, statuses (`processing`, `done`, `failed`), OCR transcripts, AI classifications, and folder relationships.
-- Enforces strict user isolation via Row Level Security (`auth.uid() = user_id`).
-
-### 2. Semantic Search & Vector Embeddings (`20261019000000_document_embeddings.sql`)
-
-- Enables PostgreSQL `pgvector` extension.
-- Creates `public.document_chunks` table storing 1024-dimensional vectors with chunk index, page numbers, and content fingerprints.
-- Sets up an HNSW cosine index (`idx_document_chunks_embedding_hnsw`) with `m = 16, ef_construction = 64`.
-- Creates `public.document_index_status` for tracking indexing progress, idempotency, and backfills.
-- Provisions `public.match_document_chunks` stored procedure with `SECURITY INVOKER` to guarantee user isolation during vector retrieval:
+<details>
+<summary><strong>View exact pgvector search RPC and Storage RLS policies from migrations</strong></summary>
 
 ```sql
-CREATE OR REPLACE FUNCTION match_document_chunks (
+CREATE INDEX IF NOT EXISTS idx_document_chunks_embedding_hnsw
+  ON public.document_chunks
+  USING hnsw (embedding extensions.vector_cosine_ops)
+  WITH (m = 16, ef_construction = 64);
+
+CREATE OR REPLACE FUNCTION public.match_document_chunks(
+  query_embedding extensions.vector(1024),
   match_user_id UUID,
-  query_embedding VECTOR(1024),
-  match_threshold FLOAT,
-  match_count INT
+  match_threshold FLOAT DEFAULT 0.3,
+  match_count INT DEFAULT 10
 )
 RETURNS TABLE (
-  chunk_id UUID,
+  id UUID,
   document_id UUID,
-  chunk_index INT,
+  chunk_index INTEGER,
   chunk_text TEXT,
-  similarity FLOAT,
-  page_number INT,
-  file_name TEXT,
-  file_type TEXT
+  page_number INTEGER,
+  source_metadata JSONB,
+  similarity FLOAT
 )
 LANGUAGE plpgsql
 SECURITY INVOKER
+SET search_path = public, extensions
 AS $$
 BEGIN
   RETURN QUERY
   SELECT
-    dc.id AS chunk_id,
+    dc.id,
     dc.document_id,
     dc.chunk_index,
     dc.chunk_text,
-    1 - (dc.embedding <=> query_embedding) AS similarity,
     dc.page_number,
-    d.file_name,
-    d.file_type
-  FROM document_chunks dc
-  JOIN documents d ON d.id = dc.document_id
-  WHERE d.user_id = match_user_id
+    dc.source_metadata,
+    1 - (dc.embedding <=> query_embedding) AS similarity
+  FROM public.document_chunks dc
+  WHERE dc.user_id = match_user_id
+    AND dc.embedding IS NOT NULL
     AND 1 - (dc.embedding <=> query_embedding) > match_threshold
   ORDER BY dc.embedding <=> query_embedding
   LIMIT match_count;
@@ -366,70 +335,53 @@ END;
 $$;
 ```
 
-### 3. Persistent Chat History (`20261019010000_chat_history.sql`)
-
-- Creates `public.chat_messages` table storing conversation turns, roles (`user`, `assistant`), grounded document sources, and timestamps.
-- Enforces strict RLS policies ensuring users can only read, insert, and delete their own conversation history.
-
-### 4. Supabase Storage Policies
-
-Create a private bucket named `documents` in Supabase Storage with path-based isolation:
-
 ```sql
 CREATE POLICY "Allow users to read their own folder"
   ON storage.objects FOR SELECT
   USING ( bucket_id = 'documents' AND (auth.uid()::text = (storage.foldername(name))[1]) );
 
-CREATE POLICY "Allow users to insert their own files"
+CREATE POLICY "Allow users to insert into their own folder"
   ON storage.objects FOR INSERT
   WITH CHECK ( bucket_id = 'documents' AND (auth.uid()::text = (storage.foldername(name))[1]) );
 
-CREATE POLICY "Allow users to delete their own files"
+CREATE POLICY "Allow users to update their own folder"
+  ON storage.objects FOR UPDATE
+  USING ( bucket_id = 'documents' AND (auth.uid()::text = (storage.foldername(name))[1]) );
+
+CREATE POLICY "Allow users to delete their own folder"
   ON storage.objects FOR DELETE
   USING ( bucket_id = 'documents' AND (auth.uid()::text = (storage.foldername(name))[1]) );
 ```
 
----
+</details>
 
-## 🚀 Running the Application
-
-### 1. Installation
-
-Install project dependencies:
+### 4. Run Locally or Build for Production
 
 ```bash
-npm install
-```
-
-### 2. Run Development Server
-
-```bash
+# Development server (http://localhost:3000)
 npm run dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### 3. Production Build
-
-Verify TypeScript compilation and generate the optimized production bundle:
-
-```bash
+# Production TypeScript & Turbopack build
 npm run build
+
+# ESLint check
+npm run lint
 ```
 
----
-
-## 🛡️ Security Specifications
-
-PaperWait has been engineered with security and user privacy at its foundation:
-1. **Zero Secret Leakage**: No operational API keys, tokens, or credentials are hardcoded or tracked in version control. All credentials are strictly resolved through server-side environment variables.
-2. **PostgreSQL Row Level Security (RLS)**: Every database table (`documents`, `folders`, `document_chunks`, `document_index_status`, `chat_messages`) has RLS enabled with explicit `auth.uid() = user_id` policies.
-3. **Storage Boundary Enforcement**: Supabase Storage policies ensure users can only access objects residing in their own UUID folder prefix.
-4. **Sanitized AI Prompts & Inputs**: User queries and extracted document content are safely delimited and sanitized before prompt injection to avoid prompt hijacking.
-5. **Robust Git Configuration**: `.gitignore` strictly ignores local operational files (`.env*`, `scratch/`, build caches) while preserving example configuration templates (`.env.local.example`).
+> Note: Next.js 16 configures `serverExternalPackages` in [next.config.ts](next.config.ts) for `@napi-rs/canvas`, `pdfjs-dist`, `mammoth`, `xlsx`, and `officeparser`, and uses `src/proxy.ts` instead of legacy `middleware.ts`.
 
 ---
 
-## 📄 License
+## Security Specifications
 
-This repository is licensed under the [MIT License](LICENSE).
+1. **Zero Client Secret Exposure**: All LLM, vision, OCR, embedding, and Supabase service-role credentials execute strictly in server route handlers and `src/utils/`.
+2. **PostgreSQL Row Level Security (RLS)**: All five application tables (`folders`, `documents`, `document_chunks`, `document_index_status`, `chat_messages`) enforce `auth.uid() = user_id` policies. Vector similarity search (`public.match_document_chunks`) executes with `SECURITY INVOKER` and fixed `search_path = public, extensions`.
+3. **Private Storage Path Isolation**: Supabase Storage objects reside in the non-public `documents` bucket scoped under each user's UUID prefix (`storage.foldername(name)[1]`), accessed via time-bounded (`3600s`) signed URLs.
+4. **PostgreSQL Control-Char & Tag Sanitization**: Extracted OCR text and descriptions pass through `sanitizePostgresString` (stripping null bytes and invalid control sequences), and folder inputs strip HTML tags before insertion.
+5. **Grounded RAG Prompt Boundaries**: System prompts instruct models to treat retrieved chunks strictly as untrusted data and cite sources explicitly without inventing facts outside retrieved excerpts.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
