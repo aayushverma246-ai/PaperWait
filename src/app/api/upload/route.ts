@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
-import { processPdfDocument, performOcr, classifyDocument, generateSummaryFromImage, compressImageForOcr, sanitizePostgresString, promiseWithTimeout, generateFilePreviewCard, ensureFonts } from '@/utils/ai'
+import { processPdfDocument, performOcr, classifyDocument, generateSummary, generateSummaryFromImage, isPlaceholderSummary, compressImageForOcr, sanitizePostgresString, promiseWithTimeout, generateFilePreviewCard, ensureFonts } from '@/utils/ai'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import mammoth from 'mammoth'
 import * as XLSX from 'xlsx'
@@ -187,10 +187,12 @@ export async function POST(request: NextRequest) {
           await folderPrefetchPromise
         } else if (fileType.startsWith('image/')) {
           // Only compress image for OCR if the size is > 1.5MB to avoid NVIDIA 413 Payload Too Large and save CPU
-          let ocrBuffer: any = buffer
+          let ocrBuffer: Buffer = buffer
+          let imageMime = detectImageMimeFromBuffer(buffer, fileType)
           if (buffer.length > 1500000) {
             try {
               ocrBuffer = await compressImageForOcr(buffer)
+              imageMime = 'image/jpeg'
               console.log(`Compressed uploaded image for OCR: ${buffer.length} bytes -> ${ocrBuffer.length} bytes`)
             } catch (compressErr) {
               console.error('Failed to compress image for OCR, using original:', compressErr)
@@ -200,7 +202,7 @@ export async function POST(request: NextRequest) {
           }
 
           const base64Image = ocrBuffer.toString('base64')
-          const imageUri = `data:image/jpeg;base64,${base64Image}`
+          const imageUri = `data:${imageMime};base64,${base64Image}`
           summaryImageBase64 = imageUri
 
           // Run OCR, Vision, and folder prefetch ALL in parallel for maximum speed
@@ -304,7 +306,7 @@ export async function POST(request: NextRequest) {
 
         // For images: enrich OCR text with visual summary so classification LLMs get both textual AND visual context
         let classificationText = ocrText
-        if (fileType.startsWith('image/') && visualSummary) {
+        if (fileType.startsWith('image/') && visualSummary && !isPlaceholderSummary(visualSummary)) {
           classificationText = `[Visual Description]: ${visualSummary}\n\n${ocrText}`
         }
 
@@ -312,18 +314,51 @@ export async function POST(request: NextRequest) {
         const classificationPromise = (async () => {
           const classification = await classifyDocument(classificationText, folderNames, fileName, batchHint)
 
-          // Ensure the visual summary is set as the short summary for images, and categorize personal photos to "Photos"
-          if (visualSummary) {
-            classification.short_summary = visualSummary
+          if (fileType.startsWith('image/')) {
             const cleanOcr = ocrText.replace('[OCR failed for this image]', '').trim()
-            const isMiscOrPersonal = classification.final_category === 'Miscellaneous' || classification.final_category === 'Personal'
-            const isGenericFolder = !classification.suggested_folder || 
-              ['uncategorized', 'miscellaneous', 'personal'].includes(classification.suggested_folder.toLowerCase())
-            if (cleanOcr.length < 150 && isMiscOrPersonal && isGenericFolder) {
-              classification.final_category = 'Photos'
-              classification.suggested_folder = 'Photos'
+            if (!isPlaceholderSummary(visualSummary)) {
+              // Prefer direct visual model description for clicked/uploaded images
+              classification.short_summary = visualSummary
+              const isMiscOrPersonal = classification.final_category === 'Miscellaneous' || classification.final_category === 'Personal'
+              const isGenericFolder = !classification.suggested_folder ||
+                ['uncategorized', 'miscellaneous', 'personal'].includes(classification.suggested_folder.toLowerCase())
+              if (cleanOcr.length < 150 && isMiscOrPersonal && isGenericFolder) {
+                classification.final_category = 'Photos'
+                classification.suggested_folder = 'Photos'
+              }
+            } else if (isPlaceholderSummary(classification.short_summary) && cleanOcr.length >= 20) {
+              // Fallback to OCR-based AI summary if vision model is temporarily unavailable
+              const ocrSummary = await generateSummary(cleanOcr).catch(() => '')
+              if (!isPlaceholderSummary(ocrSummary)) {
+                classification.short_summary = ocrSummary
+              }
+            }
+          } else if (isPlaceholderSummary(classification.short_summary)) {
+            // Non-image safety net (PDF, Word, Excel, PowerPoint, CSV, TXT)
+            const cleanOcr = ocrText
+              .replace(/\[OCR failed for this page\]/gi, '')
+              .replace(/\[Text extraction failed:[^\]]*\]/gi, '')
+              .trim()
+            if (cleanOcr.length >= 20) {
+              const docSummary = await generateSummary(cleanOcr).catch(() => '')
+              if (!isPlaceholderSummary(docSummary)) {
+                classification.short_summary = docSummary
+              }
+            } else if (fileType === 'application/pdf' && summaryImageBase64) {
+              // Scanned/handwritten PDF fallback when OCR yields too little text
+              const pdfVisualSummary = await generateSummaryFromImage(summaryImageBase64).catch(() => '')
+              if (!isPlaceholderSummary(pdfVisualSummary)) {
+                classification.short_summary = pdfVisualSummary
+              }
             }
           }
+
+          if (isPlaceholderSummary(classification.short_summary)) {
+            classification.short_summary = classification.document_title
+              ? `${classification.document_title} (${classification.final_category || 'Document'}).`
+              : `${fileName} (${classification.final_category || 'Document'}).`
+          }
+
           return classification
         })()
 
@@ -646,6 +681,16 @@ export async function POST(request: NextRequest) {
     console.error('Upload route error:', err)
     return NextResponse.json({ error: err.message || 'An unexpected error occurred' }, { status: 500 })
   }
+}
+
+function detectImageMimeFromBuffer(buf: Buffer, fallbackType: string): string {
+  if (buf.length >= 4) {
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return 'image/png'
+    if (buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return 'image/jpeg'
+    if (buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46) return 'image/webp'
+    if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) return 'image/gif'
+  }
+  return fallbackType && fallbackType.startsWith('image/') ? fallbackType : 'image/jpeg'
 }
 
 function isGenericFilename(name: string): boolean {

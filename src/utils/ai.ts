@@ -1008,6 +1008,48 @@ export interface ClassificationResult {
   short_summary: string
 }
 
+const PLACEHOLDER_SUMMARIES = new Set([
+  'processed document scan.',
+  'processed document scan',
+  'extracted document scan content.',
+  'extracted document scan content',
+  'no summary generated.',
+  'no summary generated',
+])
+
+/**
+ * Returns true if a summary string is empty or a generic placeholder fallback.
+ */
+export function isPlaceholderSummary(summary?: string | null): boolean {
+  if (!summary) return true
+  const normalized = summary.trim().toLowerCase()
+  return normalized.length < 10 || PLACEHOLDER_SUMMARIES.has(normalized)
+}
+
+function detectImageMimeFromBase64(base64Data: string): string {
+  const trimmed = base64Data.trimStart()
+  if (trimmed.startsWith('iVBORw0')) return 'image/png'
+  if (trimmed.startsWith('/9j/')) return 'image/jpeg'
+  if (trimmed.startsWith('UklGR')) return 'image/webp'
+  if (trimmed.startsWith('R0lGOD')) return 'image/gif'
+  return 'image/png'
+}
+
+function cleanAiSummaryText(raw: string | null | undefined): string {
+  if (!raw) return ''
+  let cleaned = raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim()
+  }
+  return isPlaceholderSummary(cleaned) ? '' : cleaned
+}
+
 const CATEGORY_DEFAULT_FOLDERS: Record<string, string> = {
   'Receipts': 'Receipts',
   'Invoices': 'Invoices',
@@ -1379,7 +1421,8 @@ Rules:
     - When no existing folder semantically matches the document, create a new folder (is_new_folder: true) named after the issuing authority or company (e.g. "Transport Department Jharkhand"), or the primary entity (e.g. "Deepak Prasad").
     - If an existing folder matches the target name case-insensitively, reuse it EXACTLY.
 5. Final Category: Classify into the single most appropriate category from the Standard categories list.
-6. Strictness: Output ONLY the JSON object. No markdown syntax, no preambles.`
+6. Short Summary: Write 1–2 clear, informative sentences summarizing what this document is, including key subjects, entities, purpose, or dates. Never output generic placeholders like "Processed document scan."
+7. Strictness: Output ONLY the JSON object. No markdown syntax, no preambles.`
 
   const userPrompt = `Classify this document context and extract entities into a JSON object.
 
@@ -1459,7 +1502,7 @@ ${condensedOcrText}`
       is_new_folder: typeof parsed.is_new_folder === 'boolean' ? parsed.is_new_folder : false,
       final_category: parsed.final_category || 'Miscellaneous',
       confidence_score: typeof parsed.confidence_score === 'number' ? parsed.confidence_score : 0.85,
-      short_summary: parsed.short_summary || 'Processed document scan.',
+      short_summary: typeof parsed.short_summary === 'string' ? cleanAiSummaryText(parsed.short_summary) : '',
     }
   }
 
@@ -1649,9 +1692,61 @@ ${condensedOcrText}`
       deepPromise.then(handleDeep)
     })
 
+    if (isPlaceholderSummary(result.short_summary) && condensedOcrText.trim().length >= 20) {
+      const recovered = await generateSummary(condensedOcrText).catch(() => '')
+      if (!isPlaceholderSummary(recovered)) {
+        result.short_summary = recovered
+      }
+    }
+
     return result
   } catch (err) {
-    console.error('All routing classification paths failed, returning default fallback with deterministic logic.', err)
+    console.warn('Primary dual-model paths failed; trying Cloudflare classification fallback...', err)
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN
+    if (accountId && apiToken) {
+      try {
+        const cfRes = await fetch(
+          `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/zai-org/glm-4.7-flash`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${apiToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt }
+              ],
+              max_tokens: 1024,
+              temperature: 0.1,
+            }),
+            signal: AbortSignal.timeout(15000),
+          }
+        )
+        if (cfRes.ok) {
+          const cfJson = await cfRes.json()
+          const rawCf = cfJson.result?.response || cfJson.choices?.[0]?.message?.content || ''
+          if (rawCf) {
+            const parsedCf = postProcessClassification(extractJsonFromText(rawCf), existingFolders, fileName, condensedOcrText)
+            if (isPlaceholderSummary(parsedCf.short_summary) && condensedOcrText.trim().length >= 20) {
+              const sum = await generateSummary(condensedOcrText).catch(() => '')
+              if (!isPlaceholderSummary(sum)) parsedCf.short_summary = sum
+            }
+            return parsedCf
+          }
+        }
+      } catch (cfErr) {
+        console.warn('Cloudflare classification fallback also failed:', cfErr)
+      }
+    }
+
+    console.error('All routing classification paths failed, returning default fallback with deterministic logic.')
+    const summaryFallback = condensedOcrText.trim().length >= 20
+      ? await generateSummary(condensedOcrText).catch(() => '')
+      : ''
+
     const defaultFallback: ClassificationResult = {
       document_title: null,
       important_entities: {
@@ -1665,7 +1760,7 @@ ${condensedOcrText}`
       is_new_folder: false,
       final_category: 'Miscellaneous',
       confidence_score: 0.1,
-      short_summary: 'Processed document scan.',
+      short_summary: !isPlaceholderSummary(summaryFallback) ? summaryFallback : '',
     }
     return postProcessClassification(defaultFallback, existingFolders, fileName, condensedOcrText)
   }
@@ -1675,47 +1770,50 @@ ${condensedOcrText}`
  * Generates a 1-sentence friendly description of "what this photo/document is for".
  */
 export async function generateSummary(ocrText: string): Promise<string> {
-  const truncatedText = ocrText.slice(0, 3000)
+  const truncatedText = ocrText.slice(0, 3000).trim()
+  if (!truncatedText) return ''
 
-  const systemPrompt = `You are a document analyzer. Read the extracted text from a photo/document and explain what the photo/document is for in exactly one clear, friendly sentence.
+  const systemPrompt = `You are a document analyzer. Read the extracted text from a photo/document and explain what the photo/document is for in one clear, friendly sentence.
 Be concise, professional, and start directly with the description (e.g. "This is a billing invoice from Comcast detailing broadband services for June 2026." or "This is a photo of a restaurant receipt for a business lunch at Olive Garden.").
 Do not include any conversational intro, meta commentary, or formatting.`
 
   const userPrompt = `Document text content:\n${truncatedText}`
 
-  // Try Groq first for sub-second summary
+  // Try Groq models first for sub-second summary
   if (process.env.GROQ_API_KEY) {
-    try {
-      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'qwen/qwen3.8-27b',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ],
-          temperature: 0.2,
-          max_tokens: 256,
-        }),
-        signal: AbortSignal.timeout(6000),
-        keepalive: true,
-      } as any)
+    for (const model of ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b']) {
+      try {
+        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.2,
+            max_tokens: 256,
+          }),
+          signal: AbortSignal.timeout(6000),
+          keepalive: true,
+        } as any)
 
-      if (response.ok) {
-        const resJson = await response.json()
-        const content = resJson.choices?.[0]?.message?.content?.trim()
-        if (content) return content
+        if (response.ok) {
+          const resJson = await response.json()
+          const cleaned = cleanAiSummaryText(resJson.choices?.[0]?.message?.content)
+          if (cleaned) return cleaned
+        }
+      } catch (groqErr) {
+        console.warn(`Groq summary (${model}) failed, trying next:`, groqErr)
       }
-    } catch (groqErr) {
-      console.warn('Groq summary call failed, falling back to Nvidia...', groqErr)
     }
   }
 
-  // Fallback to Nvidia Nemotron with reasoning_budget: 0
+  // Fallback to NVIDIA Nemotron
   const apiKey = process.env.NVIDIA_API_KEY_LLM
   if (apiKey) {
     try {
@@ -1732,30 +1830,70 @@ Do not include any conversational intro, meta commentary, or formatting.`
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt }
           ],
-          reasoning_budget: 0,
+          chat_template_kwargs: { enable_thinking: false },
           temperature: 0.2,
           max_tokens: 256,
+          stream: false,
         }),
-        signal: AbortSignal.timeout(10000),
+        signal: AbortSignal.timeout(12000),
         keepalive: true,
       } as any)
 
       if (response.ok) {
         const resJson = await response.json()
-        let content = resJson.choices?.[0]?.message?.content?.trim() || ''
-        content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
-        if (content) return content
+        const cleaned = cleanAiSummaryText(resJson.choices?.[0]?.message?.content)
+        if (cleaned) return cleaned
       }
     } catch (nvErr) {
       console.error('Nvidia summary call failed:', nvErr)
     }
   }
 
-  return 'Extracted document scan content.'
+  // Final provider fallback: Cloudflare Workers AI
+  const cfAccountId = process.env.CLOUDFLARE_ACCOUNT_ID
+  const cfApiToken = process.env.CLOUDFLARE_API_TOKEN
+  if (cfAccountId && cfApiToken) {
+    try {
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${cfAccountId}/ai/run/@cf/zai-org/glm-4.7-flash`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${cfApiToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            max_tokens: 256,
+            temperature: 0.2,
+          }),
+          signal: AbortSignal.timeout(12000),
+        }
+      )
+      if (cfRes.ok) {
+        const cfJson = await cfRes.json()
+        const cleaned = cleanAiSummaryText(cfJson.result?.response || cfJson.choices?.[0]?.message?.content)
+        if (cleaned) return cleaned
+      }
+    } catch (cfErr) {
+      console.error('Cloudflare summary call failed:', cfErr)
+    }
+  }
+
+  return ''
 }
 
+const VISION_MODELS = [
+  { id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', timeoutMs: 15000 },
+  { id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', timeoutMs: 18000 },
+] as const
+
 /**
- * Generates a 1-sentence friendly description of "what this photo/document is for" using Llama 3.2 11B Vision.
+ * Generates a concise friendly description of an image/photo using active NVIDIA NIM vision-language models.
+ * Returns empty string on failure so upstream OCR classification summaries are never overwritten with placeholders.
  */
 export async function generateSummaryFromImage(base64Image: string): Promise<string> {
   const apiKey = process.env.NVIDIA_API_KEY_LLM
@@ -1765,51 +1903,60 @@ export async function generateSummaryFromImage(base64Image: string): Promise<str
 
   let imageUrl = base64Image
   if (!imageUrl.startsWith('data:')) {
-    imageUrl = `data:image/png;base64,${imageUrl}`
+    const mime = detectImageMimeFromBase64(imageUrl)
+    imageUrl = `data:${mime};base64,${imageUrl}`
   }
 
-  try {
-    const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: 'meta/llama-3.2-11b-vision-instruct',
-        messages: [
-          {
-            role: 'user',
-            content: [
-              {
-                type: 'text',
-                text: 'Analyze this photo/image and describe what is in it or what it is for in exactly one clear, friendly sentence (e.g. "This is a selfie of a smiling person inside a bedroom." or "This is a billing invoice from Comcast."). Be concise and start directly with the description.'
-              },
-              {
-                type: 'image_url',
-                image_url: { url: imageUrl }
-              }
-            ]
-          }
-        ],
-        temperature: 0.1,
-        top_p: 0.7,
-        max_tokens: 128,
-        stream: false,
-      }),
-      keepalive: true,
-    } as any)
+  for (const modelConfig of VISION_MODELS) {
+    try {
+      const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: modelConfig.id,
+          chat_template_kwargs: { enable_thinking: false },
+          messages: [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'text',
+                  text: 'Analyze this photo/image and describe what is in it or what it is for in one clear, helpful sentence (e.g. "This is a photo of a college minor project report cover titled..." or "This is a selfie of a person inside a bedroom."). Be concise, accurate, and start directly with the description.'
+                },
+                {
+                  type: 'image_url',
+                  image_url: { url: imageUrl }
+                }
+              ]
+            }
+          ],
+          temperature: 0.1,
+          max_tokens: 256,
+          stream: false,
+        }),
+        signal: AbortSignal.timeout(modelConfig.timeoutMs),
+        keepalive: true,
+      } as any)
 
-    if (!response.ok) {
-      const errText = await response.text()
-      console.error('NVIDIA Vision NIM failed:', response.status, errText)
-      return 'Processed document scan.'
+      if (!response.ok) {
+        const errText = await response.text()
+        console.warn(`NVIDIA Vision NIM (${modelConfig.id}) failed:`, response.status, errText.slice(0, 300))
+        continue
+      }
+
+      const resJson = await response.json()
+      const cleaned = cleanAiSummaryText(resJson.choices?.[0]?.message?.content)
+      if (cleaned) {
+        return cleaned
+      }
+      console.warn(`NVIDIA Vision NIM (${modelConfig.id}) returned empty or placeholder content`)
+    } catch (err) {
+      console.warn(`Error generating image summary with ${modelConfig.id}:`, err)
     }
-
-    const resJson = await response.json()
-    return resJson.choices?.[0]?.message?.content?.trim() || 'Processed document scan.'
-  } catch (err) {
-    console.error('Error generating image summary:', err)
-    return 'Processed document scan.'
   }
+
+  return ''
 }
