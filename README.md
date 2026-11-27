@@ -14,7 +14,7 @@
 
 **"Because waiting to find it isn't an option."**
 
-*A high-speed, secure, and AI-powered document intelligence safe featuring autonomous organization, dual-model racing classification, 1024-dimensional semantic vector search, grounded RAG document chat, and multi-format visual card generation.*
+_A high-speed, secure, and AI-powered document intelligence safe featuring autonomous organization, dual-model racing classification, 1024-dimensional semantic vector search, grounded RAG document chat, and multi-format visual card generation._
 
 ### 🌐 [paperwait.me](https://paperwait.me)
 
@@ -30,9 +30,10 @@
 
 - 🤖 **Ensembled Dual-Model AI Classification & Racing Pipeline**:
   - **Fast Path**: Sub-second transactional classification powered by Groq (`openai/gpt-oss-20b`) with instant failover to NVIDIA Nemotron-3-Nano (`reasoning_budget: 0`).
-  - **Deep Reasoning Path**: Context-rich taxonomy inference and entity extraction via NVIDIA Nemotron-3-Nano (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `reasoning_budget: 512`, `max_tokens: 2048`).
-  - **Dynamic Racing Protocol**: Fast path resolves early strictly for simple financial documents (`Receipts`, `Invoices`, `Bills`, `Utilities`, `Tax Documents`) with high confidence ($\ge 0.85$). Complex contextual documents (resumes, job postings, exams, admit cards, government IDs) await deep reasoning to eliminate misclassifications without brittle hardcoding.
+  - **Deep Reasoning Path**: Context-rich taxonomy inference and entity extraction via NVIDIA Nemotron-3-Nano (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `reasoning_budget: 512`, `max_tokens: 2048`), with Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`) failover if primary providers rate-limit or time out.
+  - **Dynamic Racing Protocol**: Fast path resolves early strictly for simple financial documents (`Receipts`, `Invoices`, `Bills`, `Utilities`, `Bank Documents`, `Tax Documents`) with high confidence ($\ge 0.85$). Complex contextual documents (resumes, job postings, exams, admit cards, government IDs) await deep reasoning to eliminate misclassifications without brittle hardcoding.
   - **Deterministic Semantic Routing & Cross-Category Guards**: Resumes route to `Resume`, JDs to `Job Descriptions`, exams/admit cards/lecture modules to `Education`, government IDs to `Government IDs`, marksheets to `Results`, and vehicle/road tax slips to `Transport Department Jharkhand`. Cross-category guards ensure non-employment documents are never placed in `Job Descriptions` or `Resume`.
+  - **Multi-Provider AI Summary & Vision Pipeline**: Captured camera photos and uploaded images are analyzed directly by NVIDIA Nemotron Vision (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` with `nvidia/nemotron-3.5-super-vl-120b-a12b` fallback) with buffer magic-byte MIME detection, plus `generateSummary` recovery (Groq `qwen/qwen3.8-27b` / `openai/gpt-oss-20b` → NVIDIA → Cloudflare) and first-page visual fallback for scanned PDFs so summaries never drop to generic placeholders.
 
 - 💬 **Grounded RAG AI Document Assistant**:
   - Conversational Q&A grounded strictly in the user's private document vault.
@@ -40,7 +41,7 @@
   - **Rich Markdown Formatting**: Native rendering for comparison tables, key-value bullet cards, numbered lists, blockquotes, code blocks with syntax tags and 1-click copy, and interactive citation badges.
   - **Accidental Deletion Protection**: Dedicated confirmation dialog modal before purging conversation history on client and server.
   - **One-Click Answer Copy**: Instant clipboard copy with visual feedback for generated summaries and document comparisons.
-  - **Verifiable Citations**: Direct links with page numbers (e.g., `[Document: tax_return_2025.pdf, Page 2]`) navigating straight to the decrypted page in the document viewer.
+  - **Verifiable Citations & Auto-Dismiss Navigation**: Direct citation pills and inline links with page numbers (e.g., `[Document: tax_return_2025.pdf, Page 2]`) navigate straight to the referenced page and automatically close the chat panel.
   - **Dual-Model Inference**: High-speed primary inference via Groq (`openai/gpt-oss-120b`) with automated failover to Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`).
   - **Dual-Layer Persistence**: Synchronized chat history in Supabase (`public.chat_messages`) with Row Level Security (RLS) coupled with zero-latency localStorage client caching.
 
@@ -64,10 +65,11 @@
   - Matches existing folders through case-insensitive normalization, plural/singular compatibility (e.g. `Resume` vs `Resumes`, `Job Description` vs `Job Descriptions`), and Levenshtein typo distance metrics.
   - Auto-provisions organized directories when no existing category matches.
 
-- 🖼️ **On-Demand Visual Previews**:
+- 🖼️ **Instant Visual Previews & Zero-Spinner Transitions**:
   - Automatically renders PDF first-page cover previews via server-side Canvas rasterization.
-  - Resizes and compresses image thumbnails with aspect ratio preservation.
-  - Generates custom high-fidelity SVG/Canvas cards for Word, Excel spreadsheets, PowerPoint slides, and plain text files with server-side font rendering (`@napi-rs/canvas`).
+  - Resizes and compresses image thumbnails with aspect ratio preservation and buffer-verified MIME detection for camera captures and uploads.
+  - Generates custom high-fidelity Canvas cards for Word, Excel spreadsheets, PowerPoint slides, CSV, and plain text files with server-side font rendering (`@napi-rs/canvas`).
+  - Preloads and decodes thumbnails, preview cards, and CSV/TXT views before dismissing the global Velocity Loader so documents open immediately without secondary in-pane spinners.
 
 - 🛡️ **Conflict Resolution & Generic File Renaming**:
   - Intelligent conflict detection modal (`Replace` vs `Keep Both`).
@@ -91,40 +93,42 @@ graph TD
     UploadAPI -->|Verify User| AuthCheck{Auth Checked?}
     AuthCheck -->|No| Unauthorized[401 Unauthorized]
     AuthCheck -->|Yes| DBInit[DB Row: status='processing']
-    
+
     DBInit -->|Background Process after| Download[Fetch File from Storage]
     Download -->|Determine File Type| Pipeline{File Type?}
-    
+
     Pipeline -->|PDF| PDFOcr[Process PDF / Nemotron OCR]
     Pipeline -->|Image| ImgOcr[Compress Image / Vision Summary]
     Pipeline -->|Office/Text| TextParse[Parse Office Cells / Text]
-    
+
     PDFOcr --> LLMRoute[Dual-Model Racing Pipeline]
     ImgOcr --> LLMRoute
     TextParse --> LLMRoute
-    
+
     subgraph Dual-Model Racing Classification
         LLMRoute --> FastPath[Fast Path: Groq GPT-OSS 20B / Nemotron budget=0]
         LLMRoute --> DeepPath[Deep Reasoning: Nemotron-3-Nano budget=512]
-        
-        FastPath --> FastCheck{Simple Financial & Conf >= 0.90?}
+
+        FastPath --> FastCheck{Financial & Conf >= 0.85?}
         FastCheck -->|Yes| EarlyResolve[Early Resolve Winner]
         FastCheck -->|No| AwaitDeep[Await Deep Reasoning]
-        
-        DeepPath --> DeepResolve[Deep Reasoning Winner]
+
+        DeepPath -->|Primary Result| DeepResolve[Deep Reasoning Winner]
+        DeepPath -->|Provider Failover| CFFailover[Cloudflare GLM-4.7-Flash]
         EarlyResolve --> Decider[Race Decider]
         AwaitDeep --> Decider
         DeepResolve --> Decider
+        CFFailover --> Decider
     end
-    
+
     Decider --> PostProcess[Semantic Normalization & Deterministic Rules]
     PostProcess --> FolderMatch{Folder exists in User DB?}
     FolderMatch -->|Yes| BindDoc[Assign document to existing folder]
     FolderMatch -->|No| CreateFolder[Create folder in DB] --> BindDoc
-    
+
     BindDoc --> GenPreview[Generate Preview Thumbnail / Canvas Card]
     GenPreview --> SaveDB[Update DB Row: status='done']
-    
+
     SaveDB --> AutoIndex[Semantic Indexer]
     AutoIndex --> Chunker[Boundary-Aware Text Chunker]
     Chunker --> Embeddings[Cloudflare Qwen3 1024-d Embeddings]
@@ -138,16 +142,16 @@ graph TD
     Query([User Query / Chat Prompt]) --> AuthValidate{Authenticated?}
     AuthValidate -->|No| AuthErr[401 Unauthorized]
     AuthValidate -->|Yes| EmbedQuery[Cloudflare Qwen3 1024-d Embedding]
-    
+
     EmbedQuery --> VectorMatch[Supabase pgvector: match_document_chunks]
     VectorMatch -->|Cosine Similarity| HNSWIndex[(HNSW Index: m=16, ef=64)]
-    
+
     subgraph Semantic Search Mode
         HNSWIndex --> FilterCandidate[Dynamic Score Floor & Keyword Boost]
         FilterCandidate --> SnippetGen[Context-Aware Snippet Extraction]
         SnippetGen --> SearchUI[Search Results with Highlights & Previews]
     end
-    
+
     subgraph RAG Chat Assistant Mode
         HNSWIndex --> GroundContext[Assemble Grounded Context & Page Citations]
         GroundContext --> PromptBuild[Inject Grounding Guardrails]
@@ -181,7 +185,7 @@ PaperWait combines the speed of ultra-low-latency transactional inference with t
                │                                         │
                ▼                                         │
    Is Category Financial AND                             │
-      Confidence >= 0.90?                                │
+      Confidence >= 0.85?                                │
          /           \                                   │
       YES             NO                                 │
        │               │                                 │
@@ -196,49 +200,50 @@ Early Resolve Winner                    ▼                ▼
 
 ### Routing Rules Matrix
 
-| Document Archetype | Typical Content Signals | Target Folder | Final Category |
-| :--- | :--- | :--- | :--- |
-| **Resumes / CVs** | Education, Experience, Skills, Projects, Candidate Bio | `Resume` | `Employment` |
-| **Job Descriptions** | Responsibilities, Qualifications, Stipend, Recruitment Criteria | `Job Descriptions` | `Employment` |
-| **Academic Exams & Admit Cards** | Hall Ticket, Exam Schedule, Question Paper, Roll Number | `Education` | `Education` |
-| **Lecture Notes & Course Modules** | Syllabus, Course Units, Lecture Outline, Topic Slides | `Education` | `Education` |
-| **Marksheets & Transcripts** | Grade Card, Semester Marks, Board Exam Results | `Results` (or Candidate Folder) | `Education` |
-| **Government IDs** | Aadhaar, PAN, Passport, Voter ID, Driving License | `Government IDs` | `Identity Documents` |
-| **Travel Documents** | Boarding Passes, Train Vouchers, Flight Itineraries, IRCTC | `Travel` | `Travel` |
-| **Medical Records** | Doctor Prescriptions, Clinic Summaries, Blood Tests | `Medical Records` | `Medical Records` |
-| **Utility Bills** | Electricity, Water, Gas, Broadband Invoices | `Utility Bills` | `Bills` |
-| **Transport & Road Tax Receipts** | Goods Carrier, MV Tax, Transport Department Jharkhand | `Transport Department Jharkhand` | `Bills` |
-| **User-Specific Hierarchies** | Context matching user's custom folders | *Preserves Existing Folder* | Dynamic |
+| Document Archetype                 | Typical Content Signals                                         | Target Folder                    | Final Category       |
+| :--------------------------------- | :-------------------------------------------------------------- | :------------------------------- | :------------------- |
+| **Resumes / CVs**                  | Education, Experience, Skills, Projects, Candidate Bio          | `Resume`                         | `Employment`         |
+| **Job Descriptions**               | Responsibilities, Qualifications, Stipend, Recruitment Criteria | `Job Descriptions`               | `Employment`         |
+| **Academic Exams & Admit Cards**   | Hall Ticket, Exam Schedule, Question Paper, Roll Number         | `Education`                      | `Education`          |
+| **Lecture Notes & Course Modules** | Syllabus, Course Units, Lecture Outline, Topic Slides           | `Education`                      | `Education`          |
+| **Marksheets & Transcripts**       | Grade Card, Semester Marks, Board Exam Results                  | `Results` (or Candidate Folder)  | `Education`          |
+| **Government IDs**                 | Aadhaar, PAN, Passport, Voter ID, Driving License               | `Government IDs`                 | `Identity Documents` |
+| **Travel Documents**               | Boarding Passes, Train Vouchers, Flight Itineraries, IRCTC      | `Travel`                         | `Travel`             |
+| **Medical Records**                | Doctor Prescriptions, Clinic Summaries, Blood Tests             | `Medical Records`                | `Medical Records`    |
+| **Utility Bills**                  | Electricity, Water, Gas, Broadband Invoices                     | `Utility Bills`                  | `Bills`              |
+| **Transport & Road Tax Receipts**  | Goods Carrier, MV Tax, Transport Department Jharkhand           | `Transport Department Jharkhand` | `Bills`              |
+| **User-Specific Hierarchies**      | Context matching user's custom folders                          | _Preserves Existing Folder_      | Dynamic              |
 
 ---
 
 ## 🧠 AI & Search Pipeline
 
-| System Layer | Technology / Model | Dimensionality / Parameters | Role |
-| :--- | :--- | :--- | :--- |
-| **PDF Extraction** | PDF.js + Canvas | Native / Raster | Digital text extraction & first-page cover rendering |
-| **OCR Ingestion** | NVIDIA Nemotron OCR NIM | Specialized OCR | Multi-page scanned document text extraction |
-| **Visual Ingestion** | Llama 3.2 11B Vision | 11 Billion | Visual content comprehension for scans, photos, receipts |
-| **Fast Classification**| Groq `openai/gpt-oss-20b` | 20 Billion | Sub-second classification for transactional documents |
-| **Deep Reasoning** | Nemotron-3-Nano Reasoning | 30 Billion (MoE) | Entity extraction, academic curricula, credentials |
-| **Vector Embeddings** | `@cf/qwen/qwen3-embedding-0.6b` | **1024 dimensions** | Dense semantic representation for document chunks and user queries |
-| **Vector Indexing** | PostgreSQL `pgvector` HNSW | `m=16, ef_construction=64` | Sub-millisecond approximate nearest neighbor cosine search |
-| **Primary RAG LLM** | Groq `openai/gpt-oss-120b` | 120 Billion | Ultra-low-latency grounded document synthesis |
-| **Fallback RAG LLM**| Cloudflare `@cf/zai-org/glm-4.7-flash`| Fast Generation | Resilient high-availability failover |
-| **Canvas Card Generation** | `@napi-rs/canvas` | 800x600 Raster | Native server-side visual card generation for office files |
+| System Layer               | Technology / Model                     | Dimensionality / Parameters | Role                                                               |
+| :------------------------- | :------------------------------------- | :-------------------------- | :----------------------------------------------------------------- |
+| **PDF Extraction**         | PDF.js + Canvas                        | Native / Raster             | Digital text extraction & first-page cover rendering               |
+| **OCR Ingestion**          | NVIDIA Nemotron OCR NIM                | Specialized OCR             | Multi-page scanned document text extraction                        |
+| **Visual Ingestion**       | Nemotron-3-Nano Omni / Super-VL        | 30B / 120B (MoE)            | Vision summaries for camera captures, scans, photos, and PDFs      |
+| **Summary Recovery**       | Groq `qwen3.8-27b` / Nemotron / CF     | 27B / 30B / Flash           | Multi-provider AI summary fallback across all supported file types |
+| **Fast Classification**    | Groq `openai/gpt-oss-20b`              | 20 Billion                  | Sub-second classification for transactional documents              |
+| **Deep Reasoning**         | Nemotron-3-Nano Reasoning              | 30 Billion (MoE)            | Entity extraction, academic curricula, credentials                 |
+| **Vector Embeddings**      | `@cf/qwen/qwen3-embedding-0.6b`        | **1024 dimensions**         | Dense semantic representation for document chunks and user queries |
+| **Vector Indexing**        | PostgreSQL `pgvector` HNSW             | `m=16, ef_construction=64`  | Sub-millisecond approximate nearest neighbor cosine search         |
+| **Primary RAG LLM**        | Groq `openai/gpt-oss-120b`             | 120 Billion                 | Ultra-low-latency grounded document synthesis                      |
+| **Fallback RAG LLM**       | Cloudflare `@cf/zai-org/glm-4.7-flash` | Fast Generation             | Resilient high-availability failover                               |
+| **Canvas Card Generation** | `@napi-rs/canvas`                      | 800x600 Raster              | Native server-side visual card generation for office files         |
 
 ---
 
 ## ⚡ System Benchmarks
 
-| Metric | Target | Observed Production Performance |
-| :--- | :--- | :--- |
-| **Fast-Path Classification Latency** | $< 1500\text{ms}$ | **$550\text{ms} - 1100\text{ms}$** |
-| **Deep-Reasoning Classification Latency** | $< 5000\text{ms}$ | **$3200\text{ms} - 4500\text{ms}$** |
-| **Vector Embedding Generation (1024-d)** | $< 1000\text{ms}$ | **$600\text{ms} - 750\text{ms}$** |
-| **HNSW Vector Cosine Retrieval** | $< 25\text{ms}$ | **$8\text{ms} - 16\text{ms}$** |
-| **Grounded RAG Assistant Response** | $< 2500\text{ms}$ | **$1200\text{ms} - 1800\text{ms}$** |
-| **Client-Side Chat Cache Hydration** | $< 50\text{ms}$ | **$0\text{ms}$ (Instant local storage)** |
+| Metric                                    | Target            | Observed Production Performance          |
+| :---------------------------------------- | :---------------- | :--------------------------------------- |
+| **Fast-Path Classification Latency**      | $< 1500\text{ms}$ | **$550\text{ms} - 1100\text{ms}$**       |
+| **Deep-Reasoning Classification Latency** | $< 5000\text{ms}$ | **$3200\text{ms} - 4500\text{ms}$**      |
+| **Vector Embedding Generation (1024-d)**  | $< 1000\text{ms}$ | **$600\text{ms} - 750\text{ms}$**        |
+| **HNSW Vector Cosine Retrieval**          | $< 25\text{ms}$   | **$8\text{ms} - 16\text{ms}$**           |
+| **Grounded RAG Assistant Response**       | $< 2500\text{ms}$ | **$1200\text{ms} - 1800\text{ms}$**      |
+| **Client-Side Chat Cache Hydration**      | $< 50\text{ms}$   | **$0\text{ms}$ (Instant local storage)** |
 
 ---
 
@@ -246,37 +251,37 @@ Early Resolve Winner                    ▼                ▼
 
 ### Document Operations
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/upload` | Ingests document metadata, initializes processing, and triggers background OCR, classification, and vector indexing. |
-| `PATCH` | `/api/documents/[id]` | Updates document folder assignment or properties. |
-| `DELETE` | `/api/documents/[id]` | Deletes document, associated previews, and vector chunks. |
-| `POST` | `/api/documents/[id]/preview` | Triggers on-demand visual preview card generation for office and text files. |
+| Method   | Endpoint                      | Description                                                                                                          |
+| :------- | :---------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `POST`   | `/api/upload`                 | Ingests document metadata, initializes processing, and triggers background OCR, classification, and vector indexing. |
+| `PATCH`  | `/api/documents/[id]`         | Updates document folder assignment or properties.                                                                    |
+| `DELETE` | `/api/documents/[id]`         | Deletes document, associated previews, and vector chunks.                                                            |
+| `POST`   | `/api/documents/[id]/preview` | Triggers on-demand visual preview card generation for office and text files.                                         |
 
 ### Folders
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/folders` | Creates a new user folder. |
-| `PATCH` | `/api/folders/[id]` | Renames an existing user folder. |
-| `DELETE` | `/api/folders/[id]` | Deletes folder and all contained documents and storage objects. |
-| `GET` | `/api/folders/[id]/documents` | Retrieves all documents assigned to a specific folder. |
+| Method   | Endpoint                      | Description                                                     |
+| :------- | :---------------------------- | :-------------------------------------------------------------- |
+| `POST`   | `/api/folders`                | Creates a new user folder.                                      |
+| `PATCH`  | `/api/folders/[id]`           | Renames an existing user folder.                                |
+| `DELETE` | `/api/folders/[id]`           | Deletes folder and all contained documents and storage objects. |
+| `GET`    | `/api/folders/[id]/documents` | Retrieves all documents assigned to a specific folder.          |
 
 ### Semantic Search & AI Indexing
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/ai/search` | Performs 1024-d hybrid semantic search combining vector similarity, title boosts, folder joins, and content term frequency (`query`, `limit`). |
-| `POST` | `/api/ai/index` | Indexes specific documents or triggers batch backfills for unindexed documents. |
-| `GET` | `/api/ai/index-status` | Returns vector indexing metrics (total, indexed, unindexed, failed, indexing). |
+| Method | Endpoint               | Description                                                                                                                                    |
+| :----- | :--------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/ai/search`       | Performs 1024-d hybrid semantic search combining vector similarity, title boosts, folder joins, and content term frequency (`query`, `limit`). |
+| `POST` | `/api/ai/index`        | Indexes specific documents or triggers batch backfills for unindexed documents.                                                                |
+| `GET`  | `/api/ai/index-status` | Returns vector indexing metrics (total, indexed, unindexed, failed, indexing).                                                                 |
 
 ### RAG Chatbot
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/ai/chat` | Grounded multi-turn conversational Q&A against indexed documents. |
-| `GET` | `/api/ai/chat/history` | Fetches synchronized chat history for the authenticated user. |
-| `DELETE` | `/api/ai/chat/history` | Clears conversation history. |
+| Method   | Endpoint               | Description                                                       |
+| :------- | :--------------------- | :---------------------------------------------------------------- |
+| `POST`   | `/api/ai/chat`         | Grounded multi-turn conversational Q&A against indexed documents. |
+| `GET`    | `/api/ai/chat/history` | Fetches synchronized chat history for the authenticated user.     |
+| `DELETE` | `/api/ai/chat/history` | Clears conversation history.                                      |
 
 ---
 
@@ -288,17 +293,17 @@ To run PaperWait locally, copy `.env.local.example` to `.env.local` and configur
 cp .env.local.example .env.local
 ```
 
-| Environment Variable | Description | Required |
-| :--- | :--- | :---: |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public API URL of your Supabase project instance | **Yes** |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side anonymous public key for Supabase API requests | **Yes** |
-| `SUPABASE_SERVICE_ROLE_KEY` | Secret service role key (Required for secure background processing in `after()`) | **Yes** |
-| `NVIDIA_API_KEY_OCR` | NVIDIA API credential for the Nemotron OCR NIM | **Yes** |
-| `NVIDIA_API_KEY_LLM` | NVIDIA API credential for Nemotron reasoning and vision models | **Yes** |
-| `GROQ_API_KEY` | Groq Cloud API key for ultra-fast classification and RAG chat inference | **Yes** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID for Workers AI embeddings and fallback LLM | **Yes** |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API token with Workers AI permissions | **Yes** |
-| `GOTENBERG_URL` | Gotenberg document conversion service (Optional) | *No* |
+| Environment Variable            | Description                                                                      | Required |
+| :------------------------------ | :------------------------------------------------------------------------------- | :------: |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Public API URL of your Supabase project instance                                 | **Yes**  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Client-side anonymous public key for Supabase API requests                       | **Yes**  |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Secret service role key (Required for secure background processing in `after()`) | **Yes**  |
+| `NVIDIA_API_KEY_OCR`            | NVIDIA API credential for the Nemotron OCR NIM                                   | **Yes**  |
+| `NVIDIA_API_KEY_LLM`            | NVIDIA API credential for Nemotron reasoning and vision models                   | **Yes**  |
+| `GROQ_API_KEY`                  | Groq Cloud API key for ultra-fast classification and RAG chat inference          | **Yes**  |
+| `CLOUDFLARE_ACCOUNT_ID`         | Cloudflare account ID for Workers AI embeddings and fallback LLM                 | **Yes**  |
+| `CLOUDFLARE_API_TOKEN`          | Cloudflare API token with Workers AI permissions                                 | **Yes**  |
+| `GOTENBERG_URL`                 | Gotenberg document conversion service (Optional)                                 |   _No_   |
 
 ---
 
@@ -307,11 +312,13 @@ cp .env.local.example .env.local
 Database migrations are located in `supabase/migrations/` and should be executed in order:
 
 ### 1. Core Schema (`20260715000000_init.sql`)
+
 - `public.folders`: User folder directories and hierarchies.
 - `public.documents`: Document metadata, statuses (`processing`, `done`, `failed`), OCR transcripts, AI classifications, and folder relationships.
 - Enforces strict user isolation via Row Level Security (`auth.uid() = user_id`).
 
 ### 2. Semantic Search & Vector Embeddings (`20261019000000_document_embeddings.sql`)
+
 - Enables PostgreSQL `pgvector` extension.
 - Creates `public.document_chunks` table storing 1024-dimensional vectors with chunk index, page numbers, and content fingerprints.
 - Sets up an HNSW cosine index (`idx_document_chunks_embedding_hnsw`) with `m = 16, ef_construction = 64`.
@@ -360,11 +367,14 @@ $$;
 ```
 
 ### 3. Persistent Chat History (`20261019010000_chat_history.sql`)
+
 - Creates `public.chat_messages` table storing conversation turns, roles (`user`, `assistant`), grounded document sources, and timestamps.
 - Enforces strict RLS policies ensuring users can only read, insert, and delete their own conversation history.
 
 ### 4. Supabase Storage Policies
+
 Create a private bucket named `documents` in Supabase Storage with path-based isolation:
+
 ```sql
 CREATE POLICY "Allow users to read their own folder"
   ON storage.objects FOR SELECT
@@ -384,19 +394,25 @@ CREATE POLICY "Allow users to delete their own files"
 ## 🚀 Running the Application
 
 ### 1. Installation
+
 Install project dependencies:
+
 ```bash
 npm install
 ```
 
 ### 2. Run Development Server
+
 ```bash
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 3. Production Build
+
 Verify TypeScript compilation and generate the optimized production bundle:
+
 ```bash
 npm run build
 ```
