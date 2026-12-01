@@ -1650,7 +1650,7 @@ ${condensedOcrText}`
         if (res) {
           // Fast path only resolves early for simple financial documents with high confidence
           const isSimpleFinancial = ['Receipts', 'Invoices', 'Bills', 'Utilities', 'Bank Documents', 'Tax Documents'].includes(res.final_category)
-          if (res.confidence_score >= 0.85 && isSimpleFinancial) {
+          if (res.confidence_score >= 0.90 && isSimpleFinancial) {
             resolved = true
             console.log(`Routing Success: Fast path resolved first with high confidence: ${res.confidence_score}`)
             resolve(postProcessClassification(res, existingFolders, fileName, condensedOcrText))

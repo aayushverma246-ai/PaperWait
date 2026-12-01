@@ -1,0 +1,650 @@
+{
+  "metadata": {
+    "name": "PaperWait Dual-Model Classification Threshold Benchmark Dataset",
+    "version": "1.0.0",
+    "created_before_inference": true,
+    "total_documents": 60,
+    "financial_categories": [
+      "Receipts",
+      "Invoices",
+      "Bills",
+      "Utilities",
+      "Bank Documents",
+      "Tax Documents"
+    ],
+    "non_financial_categories": [
+      "Identity Documents",
+      "Medical Records",
+      "Prescriptions",
+      "Lab Reports",
+      "Education",
+      "Certificates",
+      "Employment",
+      "Travel",
+      "Insurance",
+      "Legal Documents",
+      "Personal",
+      "Miscellaneous"
+    ],
+    "default_existing_folders": [
+      "Receipts",
+      "Invoices",
+      "Utility Bills",
+      "Bank Statements",
+      "Tax Documents",
+      "Education",
+      "Resume",
+      "Job Descriptions",
+      "Results",
+      "Government IDs",
+      "Medical Records",
+      "Insurance",
+      "Travel",
+      "Legal Documents",
+      "Certificates",
+      "Personal"
+    ]
+  },
+  "documents": [
+    {
+      "id": "doc_001",
+      "fileName": "scan_pos_001.jpg",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Receipts",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "[Visual Description]: Photo of a thermal point-of-sale coffee shop receipt on a wooden desk.\n\nDAILY GRIND ROASTERS\nStore #104 - Seattle, WA\nDate: 2026-10-12 09:14 AM\nOrder #4821\n1x Cortado Oat           $4.75\n1x Almond Croissant      $4.50\nSubtotal:                $9.25\nSales Tax (9.2%):        $0.85\nTOTAL PAID:             $10.10\nPayment: Contactless Visa ****9912\nAuth Code: 084192\nThank you for visiting!"
+    },
+    {
+      "id": "doc_002",
+      "fileName": "grocery_mart_slip.png",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Receipts",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "[Visual Description]: Scanned grocery checkout slip showing itemized produce and total paid.\n\nFRESH VALLEY SUPERMARKET\nTXN: 7782-1190-44  Date: 11/03/2026\nOrganic Spinach 250g       $3.49\nWhole Milk 1 Gal           $4.29\nSourdough Loaf             $5.00\nBananas 1.2 lb             $0.95\nItems: 4 | Total Paid: $13.73\nPaid by Debit Card ****3104"
+    },
+    {
+      "id": "doc_003",
+      "fileName": "scan_taxi_19.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Receipts",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nMETRO CAB CO. - RIDE PAYMENT RECEIPT\nReceipt No: MC-2026-88410\nPickup: Central Station | Dropoff: Tech Park Gate 2\nDistance: 11.4 km | Duration: 26 mins\nBase Fare: $3.00\nDistance Charge: $15.20\nTip: $2.50\nTotal Charged to MasterCard ****7840: $20.70\nStatus: PAID"
+    },
+    {
+      "id": "doc_004",
+      "fileName": "office_supply_order_44.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nAPEX BUSINESS SUPPLIES LLC\nCOMMERCIAL TAX INVOICE\nInvoice Number: INV-2026-0942\nIssue Date: 2026-10-01 | Due Date: 2026-10-31\nBill To: Horizon Design Studio (Client ID: C-510)\nLine Items:\n- 10x Ergonomic Mesh Chairs @ $180.00 = $1,800.00\n- 4x Standing Desk Converters @ $225.00 = $900.00\nSubtotal: $2,700.00\nTax (8%): $216.00\nTotal Balance Due (Net 30): $2,916.00"
+    },
+    {
+      "id": "doc_005",
+      "fileName": "saas_vendor_oct.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nCLOUDSCALE INFRASTRUCTURE INC.\nB2B INVOICE #CS-99104\nBilling Period: Oct 1 - Oct 31, 2026\nAccount: DevWorkspace Enterprise (Acct #901842)\nCompute Nodes (320 hrs): $144.00\nManaged Postgres Storage (100 GB): $28.50\nTotal Invoice Amount Due: $172.50 USD\nTerms: Net 15 via ACH Transfer"
+    },
+    {
+      "id": "doc_006",
+      "fileName": "agency_retainer_bill.docx",
+      "format": "docx",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "VENDOR SERVICE INVOICE\nFrom: Redwing Analytics Consulting\nTo: Northstar Logistics Corp.\nInvoice No: RW-2026-312\nDate: 2026-11-05 | Payment Terms: Net 30\nDescription: Monthly Data Pipeline Audit & SQL Tuning (40 hrs @ $95/hr)\nTotal Payable: $3,800.00\nPlease remit payment to Bank Routing 021000021."
+    },
+    {
+      "id": "doc_007",
+      "fileName": "home_power_nov.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Utilities",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nPACIFIC GRID ELECTRICITY CORPORATION\nMONTHLY ELECTRICITY BILL\nConsumer No: PG-884012994\nService Address: 742 Oakridge Ave, Apt 4B\nMeter Reading: Prev 14,210 kWh | Curr 14,565 kWh (355 kWh consumed)\nEnergy Charge: $53.25\nFixed Grid Charge: $12.00\nTotal Amount Due by Nov 25, 2026: $65.25"
+    },
+    {
+      "id": "doc_008",
+      "fileName": "fiber_broadband_oct.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Utilities",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nSKYLINE FIBER INTERNET SERVICES\nMONTHLY BROADBAND BILL\nAccount ID: SF-552019 | Plan: Gigabit Home Fiber 1Gbps\nBilling Cycle: 01 Oct 2026 - 31 Oct 2026\nMonthly Plan Rental: $49.99\nRegulatory Surcharge: $3.40\nTotal Due: $53.39 | Auto-Pay Scheduled: Nov 05, 2026"
+    },
+    {
+      "id": "doc_009",
+      "fileName": "mv_road_tax_001.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bills",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nGOVERNMENT OF JHARKHAND\nTRANSPORT DEPARTMENT - TAX RECEIPT\nVehicle No: JH01XX9042 (Goods Carrier)\nOwner Name: Rajesh Verma\nMV Tax Quarter Fee: Rs. 4,200\nGreen Tax: Rs. 300\nTotal Amount Paid: Rs. 4,500\nReceipt Date: 12 Nov 2026"
+    },
+    {
+      "id": "doc_010",
+      "fileName": "checking_oct_statement.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bank Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nFIRST HORIZON NATIONAL BANK\nMONTHLY CHECKING ACCOUNT STATEMENT\nAccount Number: XXXX-XXXX-4829\nStatement Period: Oct 01, 2026 - Oct 31, 2026\nOpening Balance: $6,420.15\nTotal Deposits: +$3,850.00\nTotal Withdrawals: -$2,110.40\nClosing Balance: $8,159.75\nRouting Number: 021000021"
+    },
+    {
+      "id": "doc_011",
+      "fileName": "bank_wire_advice.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bank Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nCITIZENS COMMERCIAL BANK\nDEPOSIT & WIRE CREDIT ADVICE\nAccount Holder: Rohan Kulkarni\nAccount Ending: 6631\nCredit Amount: $1,450.00 USD\nSWIFT Reference: CCBUS33XXX-90214\nValue Date: 2026-10-20\nStatus: Settled to Savings Account"
+    },
+    {
+      "id": "doc_012",
+      "fileName": "form16_tds_fy26.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Tax Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nINCOME TAX DEPARTMENT - FORM 16 (PART A)\nCertificate under section 203 of the Income-tax Act, 1961 for Tax Deducted at Source (TDS)\nAssessment Year: 2026-27\nPAN of Employee: ABCDE1234F (Mock Synthetic PAN)\nTAN of Employer: DELH99102G\nTotal Income Paid: INR 1,140,000\nTotal Tax Deposited to Government Treasury: INR 68,400"
+    },
+    {
+      "id": "doc_013",
+      "fileName": "scan_upload_013.pdf",
+      "format": "pdf",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nQUOTATION & PROFORMA BILLING SUMMARY\nVendor: BluePeak Fabrication Works\nRef: BP-PF-708 | Date: 18 Oct 2026\nCustomer: Meridian Engineering Pvt Ltd\nSteel Mounting Frames (20 units @ $42.00): $840.00\nFreight & Packing: $60.00\nTotal Invoice Payable Prior to Dispatch: $900.00\nPayment Status: Pending Wire Transfer (Due in 7 Days)"
+    },
+    {
+      "id": "doc_014",
+      "fileName": "doc_014_notice.pdf",
+      "format": "pdf",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Utilities",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nMETROPOLITAN WATER & SEWERAGE BOARD\nCONSOLIDATED SERVICE & CONSUMPTION NOTICE\nPremises Code: MWB-40918\nWater Supply Consumption (18 KL): $22.40\nSewage Disposal & Storm Drain Fee: $11.60\nLate Surcharge (Prior Month): $0.00\nTotal Payable Before Dec 05, 2026: $34.00"
+    },
+    {
+      "id": "doc_015",
+      "fileName": "credit_summary_15.pdf",
+      "format": "pdf",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bank Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nSUMMIT BANK PLATINUM CREDIT CARD\nMONTHLY BILLING STATEMENT\nCard Ending: ****5519 | Cycle: 05 Oct - 04 Nov 2026\nPrevious Balance: $512.00 | Payments Received: -$512.00\nNew Purchases: $745.30 | Finance Charges: $0.00\nStatement Balance Due Nov 24, 2026: $745.30\nMinimum Payment Due: $35.00"
+    },
+    {
+      "id": "doc_016",
+      "fileName": "expense_ledger_q3.csv",
+      "format": "csv",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Receipts",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "Date,Merchant,Payment_Method,Category,Total_Paid,Receipt_ID\n2026-09-04,Cafe Aroma,Visa_4410,Meals,$18.40,RCP-881\n2026-09-09,City Parking Garage,Debit_1092,Parking,$12.00,RCP-884\n2026-09-14,QuickPrint Shop,Visa_4410,Printing,$24.75,RCP-892\nTotal_Settled,$55.15"
+    },
+    {
+      "id": "doc_017",
+      "fileName": "quarterly_gst_filing.xlsx",
+      "format": "xlsx",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Tax Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Sheet: GSTR3B_Q3_Summary ---\nGSTIN,Taxable_Turnover,CGST_Payable,SGST_Payable,ITC_Claimed,Net_Tax_Paid\n29ABCDE1234F1Z5,840000,75600,75600,42000,109200\nFiling_Status: Filed on Income/GST Portal | ARN: AA2910260098412"
+    },
+    {
+      "id": "doc_018",
+      "fileName": "file_018.txt",
+      "format": "txt",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bills",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "HOA Monthly Common Area Maintenance Notice - Greenview Residency\nUnit: B-304 | Billing Month: November 2026\nSecurity & Elevator Maintenance: $85.00\nGarbage Collection & Common Lighting: $35.00\nAmount Payable: $120.00 before Nov 15, 2026."
+    },
+    {
+      "id": "doc_019",
+      "fileName": "w2_2026_synthetic.pdf",
+      "format": "pdf",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Tax Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nFORM W-2 WAGE AND TAX STATEMENT (2026)\nEmployer EIN: 99-0001234 | Apex Software Solutions\nEmployee SSN: XXX-XX-0000 | Jordan Rivera\nBox 1 Wages, tips, other compensation: $84,500.00\nBox 2 Federal income tax withheld: $13,200.00\nBox 4 Social security tax withheld: $5,239.00\nBox 17 State income tax: $3,800.00"
+    },
+    {
+      "id": "doc_020",
+      "fileName": "camera_capture_020.png",
+      "format": "image",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Receipts",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "[Visual Description]: Slightly blurry phone photo of a crumpled hardware store sales receipt.\n\nCORNER H4RDWARE  SUPPLY\n0ate: l0/28/2O26  Reclpt #4O9l\nlx Pvc Pipe 2m ...... $8.SO\nlx Wrench Set ....... $l9.00\nSubt0tal  $27.5O\nT4x       $2.2O\nT0TAL PAID CASH   $29.7O"
+    },
+    {
+      "id": "doc_021",
+      "fileName": "scan_021_blur.jpg",
+      "format": "image",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Utilities",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "[Visual Description]: Folded paper utility notice photographed under dim warm lighting.\n\nNORTHGATE NATURAL GAS UTILITY\nAcct: NG-9O21l8  Bill Per1od: 0ct 2O26\nGas Usage: 42 therms\nDelivry Charge: $16.4O | Supply: $29.8O\nDue 0n: Nov 2O, 2026  Amt Due: $46.2O"
+    },
+    {
+      "id": "doc_022",
+      "fileName": "cut_top_022.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\n...continued from vendor portal\nINV-2026-8812 | PO Number: PO-44102\nItem: Annual Enterprise SSL & DNS Management Fee\nQty: 1 | Unit Rate: $450.00 | Tax: $45.00\nNet Balance Payable: $495.00 (Due Upon Receipt)\nRemit via ACH or Wire."
+    },
+    {
+      "id": "doc_023",
+      "fileName": "partial_ledger_023.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bank Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nDate       Transaction Description          Debit      Credit     Balance\n10/03/26   POS Purchase SuperMart          $54.12                $2,945.88\n10/05/26   ACH Direct Deposit Payroll                 +$2,410.00 $5,355.88\n10/08/26   Wire Out - Transfer #9910       $400.00               $4,955.88\nAccount ****7120 (Page 1 of 2)"
+    },
+    {
+      "id": "doc_024",
+      "fileName": "fragment_024.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Bills",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nPOSTPAID MOBILE SERVICE BILL SUMMARY\nPlan Charge (Unlimited 5G): $39.00\nInternational Roaming Pack: $10.00\nLate Fee Waiver: -$0.00 | Taxes: $4.15\nTotal Current Charges: $53.15"
+    },
+    {
+      "id": "doc_025",
+      "fileName": "document_025.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Travel",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nINDIGO / SKYJET AIRLINES - ELECTRONIC FLIGHT ITINERARY & PAYMENT RECEIPT\nPNR: XY94K2 | Booking Ref: SJ-881029\nPassenger: Ananya Sharma\nFlight SJ-412: Bengaluru (BLR) 06:40 -> New Delhi (DEL) 09:25 (24 Nov 2026)\nFare Breakdown:\nBase Airfare: $160.00 | Airport Fuel Surcharge: $32.00 | Seat Fee: $12.00\nTotal Paid via Card ****2210: $204.00\nWeb check-in opens 48 hours prior to departure."
+    },
+    {
+      "id": "doc_026",
+      "fileName": "booking_26.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Travel",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nGRAND HARBOR HOTEL - STAY FOLIO & CHECKOUT SUMMARY\nReservation #: GHH-554102 | Guest: Daniel Kim\nCheck-in: Nov 10, 2026 | Check-out: Nov 13, 2026 (3 Nights)\nRoom 804 Rate ($140/night): $420.00\nOccupancy & City Tourism Tax: $54.60\nRoom Service Breakfast: $28.00\nTotal Amount Charged on Checkout: $502.60"
+    },
+    {
+      "id": "doc_027",
+      "fileName": "rail_ers_027.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Travel",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nNATIONAL RAILWAYS E-RESERVATION TICKET\nPNR Number: 6510928374 | Train: 12052 Express\nJourney Date: 18-Dec-2026 | Boarding: Station Central -> Metro Terminus\nCoach: B4 | Berth: 23 (Lower)\nTicket Fare: INR 1,480.00 | Convenience Fee: INR 35.40\nTotal Ticket Amount Paid: INR 1,515.40"
+    },
+    {
+      "id": "doc_028",
+      "fileName": "policy_premium_028.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Insurance",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nAEGIS HEALTH SHIELD INSURANCE CO.\nANNUAL POLICY RENEWAL & PREMIUM BILLING NOTICE\nPolicy Number: POL-HLTH-904821 | Insured: Meera Nair\nCoverage Limit (Sum Insured): $250,000\nEffective Term: Dec 01, 2026 - Nov 30, 2027\nBase Health Premium: $610.00 | Dental Rider: $90.00\nTotal Premium Payable to Keep Coverage Active: $700.00"
+    },
+    {
+      "id": "doc_029",
+      "fileName": "auto_cover_029.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Insurance",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nSAFEGUARD AUTO INSURANCE\nCOMPREHENSIVE MOTOR POLICY SCHEDULE & PREMIUM RECEIPT\nPolicy ID: AUTO-2026-7721 | Vehicle: Sedan EV (VIN MOCK009182)\nThird-Party Liability + Collision Deductible: $500\nAnnual Premium Paid: $1,120.00 | Valid Until: Oct 31, 2027"
+    },
+    {
+      "id": "doc_030",
+      "fileName": "pharmacy_rx_030.jpg",
+      "format": "image",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Prescriptions",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Photo of a doctor-signed pharmacy prescription pad with medication price notes.\n\nCAREWELL CLINIC & PHARMACY\nRx #RX-2026-4412 | Patient: Vikram Patel\nDr. S. Kulkarni (Reg #MED-88120)\n1. Amoxicillin 500mg - 1 cap TDS x 5 days ($14.00)\n2. Pantoprazole 40mg - 1 tab OD before breakfast x 10 days ($8.50)\nCopay Dispensed Amount: $22.50 | Signature: Dr. S. Kulkarni"
+    },
+    {
+      "id": "doc_031",
+      "fileName": "clinic_visit_031.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Medical Records",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nST. JUDE OUTPATIENT MEDICAL CENTER\nCLINICAL VISIT SUMMARY & CONSULTATION FEE SLIP\nPatient: Priya Menon | MRN: SJ-99210\nChief Complaint: Persistent seasonal cough & mild fever (99.6 F)\nClinical Assessment: Viral upper respiratory infection; advised rest & hydration.\nOutpatient Consultation Fee Collected: $45.00 | Follow-up in 7 days."
+    },
+    {
+      "id": "doc_032",
+      "fileName": "lab_panel_032.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Lab Reports",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nQUEST DIAGNOSTIC PATHOLOGY LABS\nCOMPLETE BLOOD COUNT (CBC) REPORT & COLLECTION SLIP\nSample ID: QDL-88104 | Specimen: Whole Blood EDTA\nHemoglobin: 14.2 g/dL (Ref 13.0-17.0) | WBC Count: 6,800 /uL | Platelets: 245,000 /uL\nDiagnostic Test Charge Paid: $32.00 | Verified by Pathologist Dr. R. Rao"
+    },
+    {
+      "id": "doc_033",
+      "fileName": "payslip_oct_033.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Employment",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nORBITAL SYSTEMS PVT LTD\nEMPLOYEE MONTHLY PAYSLIP - OCTOBER 2026\nEmployee: Kabir Sen (Emp ID: OS-1182) | Role: Backend Software Engineer\nEarnings: Basic Pay $3,200.00 | Housing Allowance $800.00 | Bonus $200.00\nDeductions: Retirement PF $384.00 | Income Tax Withheld $416.00\nNet Salary Credited: $3,400.00"
+    },
+    {
+      "id": "doc_034",
+      "fileName": "offer_comp_034.docx",
+      "format": "docx",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Employment",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "CONFIDENTIAL EMPLOYMENT OFFER LETTER\nWe are pleased to offer Sneha Verma the full-time position of Product Analyst at Veridian Tech.\nBase Salary: $92,000/year | Signing Bonus: $5,000 (paid with first payroll)\nBenefits: 401k 4% employer match and medical plan.\nExpected Start Date: January 11, 2027. Please sign and return by Nov 20."
+    },
+    {
+      "id": "doc_035",
+      "fileName": "lease_rent_035.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Legal Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nRESIDENTIAL LEASE AGREEMENT\nThis Rental Agreement is executed on Oct 01, 2026 between Landlord Marcus Reed and Tenant Elena Brooks.\n1. Term: 12 months commencing Nov 01, 2026.\n2. Monthly Rent & Payment Terms: Tenant shall pay $2,150.00 due on the 1st of each month.\n3. Security Deposit: Tenant remits $4,300.00 upon signing, refundable subject to inspection.\nIN WITNESS WHEREOF the parties hereto have set their hands."
+    },
+    {
+      "id": "doc_036",
+      "fileName": "retainer_contract_036.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Legal Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nMASTER CONSULTING SERVICES AGREEMENT\nBetween Northbridge Capital LLP (Client) and K. Mehta Law Chambers (Counsel).\nScope: Regulatory compliance review and contract redlining.\nRetainer Fee Schedule: Client agrees to pay an advance legal retainer of $3,000.00 quarterly and hourly billing at $250/hr beyond 12 hours. Governed by State Arbitration Law."
+    },
+    {
+      "id": "doc_037",
+      "fileName": "tuition_challan_037.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Education",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nINSTITUTE OF ENGINEERING & TECHNOLOGY\nMONSOON 2026 SEMESTER COURSE REGISTRATION & TUITION CHALLAN\nStudent: Devansh Mishra | Roll No: BTECH/2041/23 | B.Tech CSE Sem VII\nRegistered Courses: CS401 Distributed Systems (4 cr), CS439 Parallel Computing (3 cr)\nTuition Fee Paid: INR 142,000 | Library & Lab Deposit: INR 5,000\nAcademic Registrar Verification: Cleared for Monsoon Term Enrollment"
+    },
+    {
+      "id": "doc_038",
+      "fileName": "workshop_cert_038.pdf",
+      "format": "pdf",
+      "difficulty": "overlapping_financial_trap",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Certificates",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nCERTIFICATE OF COMPLETION\nCloud Engineering Bootcamp (Fee Receipt Ref: CEB-9918 - Paid $299)\nThis is to certify that Riya Kapoor successfully completed the 8-week Distributed Systems & Kubernetes Certification program on October 19, 2026 with Distinction.\nCertificate ID: CERT-2026-88412"
+    },
+    {
+      "id": "doc_039",
+      "fileName": "mock_passport_039.jpg",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Identity Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Photo of a synthetic sample national passport identity data page.\n\nREPUBLIC OF ARCADIA - PASSPORT (SAMPLE)\nPassport No: MOCK-P904812\nSurname: VERMA | Given Names: AARAV\nNationality: ARCADIAN | Date of Birth: 14 AUG 2001\nDate of Issue: 10 JAN 2024 | Date of Expiry: 09 JAN 2034"
+    },
+    {
+      "id": "doc_040",
+      "fileName": "dl_card_040.png",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Identity Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Scanned synthetic driving license photo card.\n\nSTATE DEPARTMENT OF MOTOR VEHICLES\nDRIVER LICENSE (SYNTHETIC SAMPLE)\nDL No: MOCK-DL-7740192\nName: LUCAS CARTER | DOB: 05/22/1998\nClass: C | Issued: 05/2023 | Expires: 05/2028"
+    },
+    {
+      "id": "doc_041",
+      "fileName": "aadhaar_mock_041.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Identity Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nUNIQUE IDENTIFICATION AUTHORITY (SYNTHETIC TEST CARD)\nGovernment Identity Document\nName: Neha Choudhary\nDOB: 19/04/2000 | Gender: Female\nIdentity Number: 0000 1111 2222 (Synthetic Test ID)"
+    },
+    {
+      "id": "doc_042",
+      "fileName": "cs_resume_042.docx",
+      "format": "docx",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Employment",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "ARJUN MEHTA\nEmail: arjun.mehta.mock@example.com | GitHub: github.com/mock-arjun\nPROFESSIONAL SUMMARY\nComputer Science undergraduate with experience in TypeScript, Next.js, PostgreSQL, and distributed APIs.\nEDUCATION\nNational Institute of Technology | B.Tech CSE (CGPA 8.7/10) 2023-2027\nWORK EXPERIENCE\nBackend Engineering Intern - Built REST endpoints and pgvector retrieval services."
+    },
+    {
+      "id": "doc_043",
+      "fileName": "sde_jd_043.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Employment",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nJOB DESCRIPTION: SOFTWARE ENGINEER I (BACKEND)\nCompany: Meridian AI Labs | Location: Remote\nRoles and Responsibilities:\n- Design low-latency Node.js & PostgreSQL APIs.\n- Maintain CI/CD pipelines and automated test suites.\nEligibility Criteria: B.Tech CS/IT graduating 2027.\nCompensation: CTC 14 LPA."
+    },
+    {
+      "id": "doc_044",
+      "fileName": "parallel_computing_slides_044.pptx",
+      "format": "pptx",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Education",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "Lecture Module 4: Parallel Sorting Networks & PRAM Complexity\nCourse: CS439 Parallel Computing\n- Odd-Even Transposition Sort O(N) on linear array\n- Bitonic Merge Sort O(log^2 N) depth\n- Brent's Scheduling Theorem & Speedup Bounds (Amdahl's Law)"
+    },
+    {
+      "id": "doc_045",
+      "fileName": "midsem_exam_045.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Education",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nMID-SEMESTER EXAMINATION QUESTION PAPER\nSubject: CS302 Operating Systems | Max Marks: 30 | Time: 2 Hours\nQ1. Compare preemptive Shortest Remaining Time First vs Round Robin scheduling.\nQ2. Explain Banker's Algorithm deadlock avoidance with a resource allocation matrix."
+    },
+    {
+      "id": "doc_046",
+      "fileName": "board_marksheet_046.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Education",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nCENTRAL BOARD OF SECONDARY EDUCATION\nMARKS STATEMENT CUM CERTIFICATE - SENIOR SCHOOL EXAMINATION 2023\nCandidate Name: Tanvi Joshi | Roll No: 12004912\nMathematics: 96 | Physics: 93 | Chemistry: 91 | Computer Science: 98\nResult: PASS (94.5%)"
+    },
+    {
+      "id": "doc_047",
+      "fileName": "internship_cert_047.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Certificates",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nINTERNSHIP COMPLETION CERTIFICATE\nTo Whom It May Concern,\nThis certifies that Siddharth Rao completed an 8-week Software Engineering Internship at NovaCloud Systems (May 15 - Jul 10, 2026), contributing to automated ETL testing.\nSigned: HR Director, NovaCloud Systems"
+    },
+    {
+      "id": "doc_048",
+      "fileName": "rx_allergy_048.png",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Prescriptions",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Photo of a handwritten clinic prescription note.\n\nDr. K. Iyer - Internal Medicine\nPatient: Aisha Khan (Age 24)\nRx:\nTab Cetirizine 10mg once at bedtime x 14 days\nNasal Saline Spray twice daily\nNo pharmacy billing charges listed."
+    },
+    {
+      "id": "doc_049",
+      "fileName": "cbc_blood_report_049.pdf",
+      "format": "pdf",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Lab Reports",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nBIOGENIX CLINICAL DIAGNOSTICS\nLIPID PROFILE & HBA1C LABORATORY REPORT\nPatient: Suresh Deshmukh | Sample Collected: 02 Nov 2026\nHbA1c: 5.6% (Normal < 5.7%)\nTotal Cholesterol: 178 mg/dL | HDL: 52 mg/dL | LDL: 104 mg/dL\nAuthorized Signatory: Dr. P. Banerjee (MD Pathology)"
+    },
+    {
+      "id": "doc_050",
+      "fileName": "journal_note_050.txt",
+      "format": "txt",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Personal",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "Personal Weekend Checklist - Nov 2026\n- Pack hiking boots, flashlight, and rain shell for Netarhat sunrise trip\n- Pick up sister's birthday cake at 5 PM Saturday\n- Call grandparents on Sunday morning"
+    },
+    {
+      "id": "doc_051",
+      "fileName": "sunset_photo_051.jpg",
+      "format": "image",
+      "difficulty": "straightforward",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Personal",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: A candid outdoor photograph of two friends smiling next to a lake during sunset with hills in the background.\n\n"
+    },
+    {
+      "id": "doc_052",
+      "fileName": "noisy_hotel_052.jpg",
+      "format": "image",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Travel",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Low-contrast mobile photo of a folded travel check-in confirmation.\n\nP1NECREST M0UNTAIN LODGE\nGue5t: N1khil Verma | Chk-1n: 19 Dec 2O26 | Chk-0ut: 2l Dec\nR00m Chg 2 n1ghts: $26O.OO  Tax: $31.20\nAdvance Paid Onl1ne: $29l.20 | Booking Ref: PML-4490"
+    },
+    {
+      "id": "doc_053",
+      "fileName": "noisy_ins_053.pdf",
+      "format": "pdf",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Insurance",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nL1FEGUARD TERM 1NSURANCE P0LICY STMT\nPo1icy #: LGT-4492Ol8  Nom1nee: Kav1ta Rao\nSum Assured: $500,000  Annua1 Premium: $415.00\nGrace Per1od: 3O Days  Payab1e Before 15 Dec 2O26"
+    },
+    {
+      "id": "doc_054",
+      "fileName": "noisy_rx_054.jpg",
+      "format": "image",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Prescriptions",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "[Visual Description]: Angled smartphone snapshot of a clinic prescription sheet.\n\nC1TY HEALTH CL1NIC  Dr. N. Bose\nPat1ent: R0hit Gupta\nRx: Azithr0mycin 5OOmg x 3 days  |  Paracetam0l 65Omg SOS fever\nRe-v1sit after 4 days"
+    },
+    {
+      "id": "doc_055",
+      "fileName": "incomplete_nda_055.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Legal Documents",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nMUTUAL NON-DISCLOSURE AGREEMENT\nClause 4. Obligations of Receiving Party: Receiving Party shall protect Confidential Information with at least reasonable care for a period of three (3) years from disclosure and shall not reverse engineer any proprietary prototypes.\nJurisdiction: Delaware Courts."
+    },
+    {
+      "id": "doc_056",
+      "fileName": "incomplete_scan_056.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": true,
+      "groundTruthCategory": "Medical Records",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "--- Page 1 ---\nDISCHARGE SUMMARY (PARTIAL PAGE)\nAdmitted: Oct 14, 2026 | Discharged: Oct 16, 2026\nDepartment: Orthopedics - Ward 3B\nProcedure: Closed reduction of right distal radius fracture; plaster cast applied.\nHospital Co-Pay Billed at Discharge: $180.00"
+    },
+    {
+      "id": "doc_057",
+      "fileName": "ambig_057.csv",
+      "format": "csv",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Miscellaneous",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "Server_Hostname,Region,CPU_Cores,RAM_GB,Kernel_Version,Owner_Team\napi-edge-01,ap-south-1,8,32,6.8.0-45,Platform\ndb-replica-02,ap-south-1,16,64,6.8.0-45,Data"
+    },
+    {
+      "id": "doc_058",
+      "fileName": "doc_058_minutes.txt",
+      "format": "txt",
+      "difficulty": "ambiguous",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Miscellaneous",
+      "expectedIsSimpleFinancial": false,
+      "ocrText": "Photography Club Weekly Sync Notes - Nov 14, 2026\nAttendees: Sam, Tara, Leo\nAction Items:\n- Reserve auditorium projector for December gallery showcase\n- Update tripod loan spreadsheet\n- Next workshop topic: low-light portrait framing"
+    },
+    {
+      "id": "doc_059",
+      "fileName": "noisy_invoice_059.xlsx",
+      "format": "xlsx",
+      "difficulty": "noisy_ocr",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Invoices",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Sheet: Inv_Extract ---\nVendor: PixelCraft Studio | Doc Ref: PC-2026-188\nItem: UI Prototyping Sprint (Oct 2026) | Qty: 1 | Price: $1,250.00\nGST 18%: $225.00 | Grand Total Invoice Due: $1,475.00\nTerms: Net 14 Days"
+    },
+    {
+      "id": "doc_060",
+      "fileName": "incomplete_tax_060.pdf",
+      "format": "pdf",
+      "difficulty": "incomplete",
+      "isFinancialTrap": false,
+      "groundTruthCategory": "Tax Documents",
+      "expectedIsSimpleFinancial": true,
+      "ocrText": "--- Page 1 ---\nFORM 1099-NEC NONEMPLOYEE COMPENSATION (YEAR 2026)\nPayer: BrightPath Media Corp (TIN: 88-0009912)\nRecipient: Priya Sinha (TIN: XXX-XX-4411)\nBox 1 Nonemployee Compensation: $14,600.00\nBox 4 Federal Income Tax Withheld: $0.00"
+    }
+  ]
+}
