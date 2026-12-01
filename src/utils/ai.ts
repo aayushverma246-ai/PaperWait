@@ -1501,7 +1501,8 @@ ${condensedOcrText}`
       suggested_folder: parsed.suggested_folder || 'Uncategorized',
       is_new_folder: typeof parsed.is_new_folder === 'boolean' ? parsed.is_new_folder : false,
       final_category: parsed.final_category || 'Miscellaneous',
-      confidence_score: typeof parsed.confidence_score === 'number' ? parsed.confidence_score : 0.85,
+      // Fail closed below early-exit thresholds when confidence is omitted or invalid
+      confidence_score: typeof parsed.confidence_score === 'number' && Number.isFinite(parsed.confidence_score) && parsed.confidence_score >= 0 && parsed.confidence_score <= 1 ? parsed.confidence_score : 0.5,
       short_summary: typeof parsed.short_summary === 'string' ? cleanAiSummaryText(parsed.short_summary) : '',
     }
   }
